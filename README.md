@@ -1,37 +1,50 @@
-# clat
-CLAT: Czech Linguistic Annotation Tool (v1.0)
+# CLAT – Czech Language Annotation Tool
 
-1. BASIC FUNCTIONS
-- Linguistic Analysis (lemmatization and tagging) of Czech text using UDPipe (https://github.com/ufal/udpipe) or MorphoDiTa (https://github.com/ufal/morphodita) tools
-- Text import from file or entire directory
-- Export results in various formats (TXT, CSV, XLSX, XML)
+**Version 2.0.0-beta.1**
 
-2. ANALYSIS TOOLS
+CLAT is a single-file web application for lemmatization, morphological tagging and dependency parsing of Czech texts. The analysis is done by [UDPipe 2](https://lindat.mff.cuni.cz/services/udpipe/) and [MorphoDiTa](https://lindat.mff.cuni.cz/services/morphodita/) through the REST APIs of the LINDAT/CLARIAH-CZ infrastructure (ÚFAL, Faculty of Mathematics and Physics, Charles University). The tool is developed for teaching at Palacký University Olomouc and distributed to students via Moodle. The user interface is available in Czech and English.
 
-UDPipe:
-- Output formats: CoNLL-U, plain text, vertical (for tools like (No) SketchEngine, KonText, CWB, etc.)
-- CoNLL-U options: display comments, numbering, column selection
-- Vertical format: custom display settings
+## Features
 
-MorphoDiTa:
-- Output formats: vertical (for tools like (No) SketchEngine, KonText, CWB, etc.), horizontal, tabular (vertical format with header added), XML
-- Analysis options: raw lemmas, single POS, guesser
-- XML output: customizable elements and attributes
+- UDPipe 2: CoNLL-U output (selectable columns including HEAD and DEPREL), plain text, vertical
+- MorphoDiTa: vertical, horizontal, tabular, XML, XML-vertical; raw lemmas, POS only, guesser, all possible analyses
+- Czech models only, loaded from the service
+- import of .txt files or a whole folder (UTF-8, Windows-1250 as fallback)
+- export to TXT, CSV, XLSX, XML
+- built-in user manual and citation in the About dialog
 
-3. WORKING WITH MODELS
-- Loading existing model
-- Adding new model to configuration
-- Automatic model configuration saving
+## Usage
 
-4. EXPORTING RESULTS
-- TXT: plain text
-- CSV: tabular data
-- XLSX: Excel file
-- XML: standard format
-- XML-vertical: XML format implemented in the corpus vertical (for tools like (No) SketchEngine, KonText, CWB, etc.)
+Open `index.html` in a web browser. Nothing needs to be installed; an internet connection is required.
 
-5. USAGE TIPS
-- Use current models for best results
-- Text can be pasted directly or imported from file
-- Always load required model before analysis
-- Results can be saved in various formats during processing
+- **Moodle:** see [docs/deployment.md](docs/deployment.md).
+- **GitHub Pages:** enable Pages for the `main` branch; the app then runs at `https://<user>.github.io/<repository>/`.
+
+## Repository structure
+
+| Path | Contents |
+| --- | --- |
+| `index.html` | the application (HTML, CSS and JavaScript in one file) |
+| `CHANGELOG.md` | version history |
+| `CITATION.cff` | citation metadata (GitHub shows a “Cite this repository” button) |
+| `LICENSE` | MIT License |
+| `docs/versioning.md` | versioning rules and release procedure |
+| `docs/deployment.md` | deployment in Moodle and on GitHub Pages, known limitations |
+| `legacy/python-1.0/` | archived desktop version 1.0 (Python, PyQt5) |
+
+## Privacy and limitations
+
+Text is sent for processing to the LINDAT/CLARIAH-CZ server. Do not submit confidential or personal data. The ÚFAL models are licensed under CC BY-NC-SA (non-commercial use only). Further limitations are listed in [docs/deployment.md](docs/deployment.md#known-limitations).
+
+## Citation
+
+POŘÍZKA, Petr. *Czech Language Annotation Tool (CLAT): a web tool for morphological and syntactic annotation of Czech texts* [software]. Version 2.0.0-beta.1. Olomouc: Palacký University Olomouc, 2026.
+
+Please also cite the tool and model you used:
+
+- STRAKA, Milan. UDPipe 2.0 Prototype at CoNLL 2018 UD Shared Task. In: *Proceedings of the CoNLL 2018 Shared Task: Multilingual Parsing from Raw Text to Universal Dependencies*. Brussels: ACL, 2018, pp. 197–207.
+- STRAKOVÁ, Jana, Milan STRAKA and Jan HAJIČ. Open-Source Tools for Morphology, Lemmatization, POS Tagging and Named Entity Recognition. In: *Proceedings of the 52nd Annual Meeting of the ACL: System Demonstrations*. Baltimore: ACL, 2014, pp. 13–18.
+
+## License
+
+[MIT](LICENSE) © 2025–2026 Petr Pořízka, Palacký University Olomouc.

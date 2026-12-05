@@ -1,0 +1,46 @@
+cff-version: 1.2.0
+message: "If you use CLAT, please cite it as below."
+type: software
+title: "Czech Language Annotation Tool (CLAT)"
+abstract: "A web tool for morphological and syntactic annotation of Czech texts using UDPipe 2 and MorphoDiTa (LINDAT/CLARIAH-CZ)."
+version: 2.0.0-beta.1
+date-released: 2026-12-05
+license: MIT
+authors:
+  - family-names: Pořízka
+    given-names: Petr
+    affiliation: "Palacký University Olomouc"
+keywords:
+  - Czech
+  - lemmatization
+  - morphological tagging
+  - dependency parsing
+  - UDPipe
+  - MorphoDiTa
+references:
+  - type: conference-paper
+    title: "UDPipe 2.0 Prototype at CoNLL 2018 UD Shared Task"
+    authors:
+      - family-names: Straka
+        given-names: Milan
+    collection-title: "Proceedings of the CoNLL 2018 Shared Task: Multilingual Parsing from Raw Text to Universal Dependencies"
+    publisher:
+      name: "Association for Computational Linguistics"
+    year: 2018
+    start: 197
+    end: 207
+  - type: conference-paper
+    title: "Open-Source Tools for Morphology, Lemmatization, POS Tagging and Named Entity Recognition"
+    authors:
+      - family-names: Straková
+        given-names: Jana
+      - family-names: Straka
+        given-names: Milan
+      - family-names: Hajič
+        given-names: Jan
+    collection-title: "Proceedings of 52nd Annual Meeting of the Association for Computational Linguistics: System Demonstrations"
+    publisher:
+      name: "Association for Computational Linguistics"
+    year: 2014
+    start: 13
+    end: 18

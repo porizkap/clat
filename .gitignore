@@ -1,0 +1,16 @@
+# OS
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# editors
+.vscode/
+.idea/
+
+# legacy Python app
+__pycache__/
+*.pyc
+.venv/
+models_config.json
+*.udpipe
+*.tagger

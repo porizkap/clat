@@ -1,0 +1,848 @@
+<!doctype html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Czech Language Annotation Tool (CLAT)</title>
+<style>
+:root{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;color:#17212b;background:#f2f5f8;line-height:1.45}
+*{box-sizing:border-box}
+body{margin:0;padding:20px}
+.app{max-width:1180px;margin:auto;display:grid;gap:14px}
+header,.panel,.toolbar,footer{background:#fff;border:1px solid #cbd5df;border-radius:8px;padding:16px}
+header{border-top:5px solid #087f8c;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+h1{font-size:1.35rem;margin:0}
+h2{font-size:1.05rem;margin:0 0 12px}
+.muted{color:#526273;font-size:.9rem}
+.small{font-size:.82rem}
+.notice{background:#e8f4fb;border:1px solid #9bc9df;border-radius:6px;padding:12px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.controls{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+fieldset{border:1px solid #cbd5df;border-radius:6px;padding:12px;margin:12px 0 0}
+legend{font-weight:650;padding:0 5px}
+label{display:inline-flex;align-items:center;gap:6px;margin:4px 12px 4px 0}
+input[type=checkbox],input[type=radio]{accent-color:#087f8c}
+input[type=text],select,button{font:inherit;padding:7px 9px;border:1px solid #aebbc8;border-radius:5px;background:#fff;color:inherit}
+button{cursor:pointer}
+button:hover:not(:disabled){background:#edf4f6}
+button:disabled{opacity:.55;cursor:wait}
+.primary{background:#36434e;color:#fff;border-color:#26333d;font-weight:700}
+.primary:hover:not(:disabled){background:#26333d;color:#fff}
+.area{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.area textarea{width:100%;height:300px;resize:vertical;font:.9rem/1.45 ui-monospace,Consolas,monospace;padding:10px;border:1px solid #aebbc8;border-radius:5px;tab-size:14}
+.row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+[hidden]{display:none!important}
+.status{min-height:1.4em;font-size:.9rem;color:#526273}
+.status.error{color:#a32121}
+.status.success{color:#126b3a}
+.checkrow{display:flex;flex-wrap:wrap;gap:2px 10px}
+.toolbar{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.compact input[type=text]{width:120px}
+.hidden-input{display:none}
+.header-brand{flex:1;min-width:280px}
+.header-right{margin-left:auto;display:flex;flex-direction:column;align-items:flex-end;gap:7px}
+.top-actions{display:flex;gap:8px;align-items:center;justify-content:flex-end}
+footer{font-size:.88rem;text-align:center}
+footer a{color:#075985}
+.about-overlay{position:fixed;inset:0;z-index:10000;background:#14212bb3;display:grid;place-items:center;padding:3vh 3vw}
+.about-dialog{width:min(820px,94vw);max-height:94vh;overflow:auto;background:#fff;border:1px solid #9caebb;border-radius:9px;padding:20px;box-shadow:0 12px 45px #0005}
+.about-dialog h2{margin:0}
+.about-dialog h3{margin:20px 0 8px;font-size:1rem}
+.about-dialog .manual-list{padding-left:1.4rem}
+.about-dialog li{margin:.45rem 0}
+.about-dialog .citation{background:#f3f6f8;border-left:3px solid #087f8c;padding:10px 12px}
+@media(max-width:780px){
+  body{padding:10px}
+  .grid,.area{grid-template-columns:1fr}
+  .area textarea{height:230px}
+  .header-right{width:100%;flex-direction:row;justify-content:space-between;align-items:center}
+}
+</style>
+</head>
+<body>
+<main class="app">
+
+<header>
+  <div class="header-brand">
+    <h1>Czech Language Annotation Tool</h1>
+    <div class="muted" data-i18n="subtitle">Morfologická a syntaktická analýza češtiny pomocí UDPipe a MorphoDiTa</div>
+  </div>
+  <div class="header-right">
+    <nav class="top-actions">
+      <button id="language" type="button">English</button>
+      <button id="aboutButton" type="button" aria-expanded="false" data-i18n="about">O programu</button>
+    </nav>
+    <div id="status" class="status" role="status" aria-live="polite"></div>
+  </div>
+</header>
+
+<div class="notice"><strong data-i18n="noticeHead">Online zpracování:</strong> <span data-i18n="noticeText">text se odesílá službě LINDAT/CLARIAH-CZ (ÚFAL MFF UK). Je potřeba internetové připojení. Nevkládejte důvěrné ani osobní údaje.</span></div>
+
+<section class="panel grid">
+  <div>
+    <h2 data-i18n="tool">Nástroj</h2>
+    <div class="controls">
+      <label><input type="radio" name="tool" value="udpipe" checked> UDPipe 2</label>
+      <label><input type="radio" name="tool" value="morphodita"> MorphoDiTa</label>
+    </div>
+  </div>
+  <div>
+    <h2 data-i18n="model">Model</h2>
+    <div class="controls">
+      <select id="model" style="min-width:250px;flex:1"></select>
+      <button id="refresh" type="button" data-i18n="refresh">Obnovit seznam</button>
+    </div>
+    <div class="muted small" data-i18n="modelHint">Nabízejí se pouze modely pro češtinu.</div>
+  </div>
+</section>
+
+<section class="area">
+  <div class="panel">
+    <h2 data-i18n="input">Vstupní text</h2>
+    <textarea id="input" spellcheck="false"></textarea>
+    <div class="row">
+      <button id="importFile" type="button" data-i18n="importFile">Importovat soubor</button>
+      <button id="importDir" type="button" data-i18n="importDir">Importovat složku .txt</button>
+      <button id="clear" type="button" data-i18n="clear">Vymazat</button>
+      <span id="stats" class="muted small"></span>
+    </div>
+    <input class="hidden-input" id="file" type="file" accept=".txt,text/plain" multiple>
+    <input class="hidden-input" id="dir" type="file" multiple webkitdirectory directory>
+  </div>
+  <div class="panel">
+    <h2 data-i18n="output">Výsledek</h2>
+    <textarea id="output" readonly spellcheck="false"></textarea>
+    <div class="row">
+      <button id="copy" type="button" data-i18n="copy">Kopírovat</button>
+      <button id="export" type="button" data-i18n="export">Exportovat</button>
+      <select id="exportFormat">
+        <option value="txt">txt</option>
+        <option value="csv">csv</option>
+        <option value="xlsx">xlsx</option>
+        <option value="xml">xml</option>
+      </select>
+    </div>
+  </div>
+</section>
+
+<!-- UDPipe -->
+<section class="panel" id="udSection">
+  <div class="row">
+    <h2 style="margin:0" data-i18n="udSettings">Nastavení UDPipe</h2>
+    <label><span data-i18n="format">Formát</span>
+      <select id="udFormat"><option>conllu</option><option>plain</option><option>vertical</option></select>
+    </label>
+  </div>
+  <fieldset id="udConllu">
+    <legend data-i18n="conlluSettings">Nastavení CoNLL-U</legend>
+    <div class="checkrow">
+      <label><input id="cuComments" type="checkbox" checked> <span data-i18n="comments">Komentáře</span></label>
+      <label><input id="cuNum" type="checkbox" checked> <span data-i18n="numbering">Číslování</span></label>
+      <label><input id="cuForm" type="checkbox" checked> FORM</label>
+      <label><input id="cuLemma" type="checkbox" checked> LEMMA</label>
+      <label><input id="cuUpos" type="checkbox" checked> UPOS</label>
+      <label><input id="cuXpos" type="checkbox" checked> XPOS</label>
+      <label><input id="cuFeats" type="checkbox" checked> FEATS</label>
+      <label><input id="cuHead" type="checkbox" checked> HEAD</label>
+      <label><input id="cuDeprel" type="checkbox" checked> DEPREL</label>
+    </div>
+  </fieldset>
+  <fieldset id="udVertical" hidden>
+    <legend data-i18n="verticalSettings">Nastavení vertikálního formátu</legend>
+    <div class="checkrow">
+      <label><input id="uvForm" type="checkbox" checked> FORM</label>
+      <label><input id="uvLemma" type="checkbox" checked> LEMMA</label>
+      <label><input id="uvUpos" type="checkbox" checked> UPOS</label>
+      <label><input id="uvXpos" type="checkbox" checked> XPOS</label>
+      <label><input id="uvFeats" type="checkbox" checked> FEATS</label>
+      <label><input id="uvHead" type="checkbox"> HEAD</label>
+      <label><input id="uvDeprel" type="checkbox"> DEPREL</label>
+    </div>
+  </fieldset>
+  <fieldset id="udPlain" hidden>
+    <legend data-i18n="plainSettings">Nastavení prostého textu</legend>
+    <label><input id="upLemmas" type="checkbox"> <span data-i18n="lemmasInstead">Zobrazit lemmata místo slovních forem</span></label>
+  </fieldset>
+</section>
+
+<!-- MorphoDiTa -->
+<section class="panel" id="mdSection" hidden>
+  <div class="row">
+    <h2 style="margin:0" data-i18n="mdSettings">Nastavení MorphoDiTa</h2>
+    <label><span data-i18n="format">Formát</span>
+      <select id="mdFormat"><option>vertical</option><option>horizontal</option><option>tabular</option><option>xml</option><option>xml-vertical</option></select>
+    </label>
+  </div>
+  <fieldset>
+    <legend data-i18n="general">Společná nastavení</legend>
+    <div class="checkrow">
+      <label><input id="mdRaw" type="checkbox"> <span data-i18n="rawLemma">Holé lemma (bez technických přípon)</span></label>
+      <label><input id="mdSinglePos" type="checkbox"> <span data-i18n="singlePos">Pouze slovní druh (1. pozice značky)</span></label>
+      <label><input id="mdGuesser" type="checkbox" checked> <span data-i18n="guesser">Guesser pro neznámá slova</span></label>
+      <label><input id="mdAnalyses" type="checkbox"> <span data-i18n="analyses">Zobrazit všechny možné analýzy</span></label>
+    </div>
+  </fieldset>
+  <fieldset id="mdVertical">
+    <legend data-i18n="verticalFmt">Vertikální formát</legend>
+    <div class="checkrow">
+      <label><input id="mvForm" type="checkbox" checked> <span data-i18n="form">Forma</span></label>
+      <label><input id="mvLemma" type="checkbox" checked> Lemma</label>
+      <label><input id="mvTag" type="checkbox" checked> <span data-i18n="tag">Značka</span></label>
+    </div>
+  </fieldset>
+  <fieldset id="mdHorizontal" hidden>
+    <legend data-i18n="horizontalFmt">Horizontální formát</legend>
+    <div class="checkrow">
+      <label><input id="mhForm" type="checkbox" checked> <span data-i18n="form">Forma</span></label>
+      <label><input id="mhLemma" type="checkbox" checked> Lemma</label>
+      <label><input id="mhTag" type="checkbox" checked> <span data-i18n="tag">Značka</span></label>
+    </div>
+  </fieldset>
+  <fieldset id="mdTabular" hidden>
+    <legend data-i18n="tabularFmt">Tabulkový formát</legend>
+    <div class="checkrow">
+      <label><input id="mtHeader" type="checkbox" checked> <span data-i18n="showHeader">Zobrazit záhlaví</span></label>
+      <label><input id="mtForm" type="checkbox" checked> <span data-i18n="form">Forma</span></label>
+      <label><input id="mtLemma" type="checkbox" checked> Lemma</label>
+      <label><input id="mtTag" type="checkbox" checked> <span data-i18n="tag">Značka</span></label>
+    </div>
+  </fieldset>
+  <fieldset id="mdXml" hidden>
+    <legend data-i18n="xmlSettings">Nastavení XML</legend>
+    <div class="row compact">
+      <label><span data-i18n="rootElem">Kořenový element</span> <input id="xRoot" type="text" value="document"></label>
+      <label><input id="xUseRoot" type="checkbox" checked> <span data-i18n="useRoot">Použít kořenový element</span></label>
+      <label><input id="xIds" type="checkbox"> <span data-i18n="addIds">Přidat ID</span></label>
+    </div>
+    <div class="row compact">
+      <label><span data-i18n="sentElem">Element věty</span> <input id="xSent" type="text" value="sentence"></label>
+      <label><span data-i18n="tokElem">Element tokenu</span> <input id="xTok" type="text" value="token"></label>
+      <span id="xAttrs" class="row">
+        <label><span data-i18n="lemmaAttr">Atribut lemma</span> <input id="xLemma" type="text" value="lemma"></label>
+        <label><span data-i18n="tagAttr">Atribut značky</span> <input id="xTag" type="text" value="tag"></label>
+      </span>
+    </div>
+  </fieldset>
+</section>
+
+<section class="toolbar">
+  <div class="muted small" data-i18n="toolbarHint">Analýza může chvíli trvat podle délky textu a dostupnosti služby. Zkratka: Ctrl+Enter.</div>
+  <button id="process" class="primary" type="button" data-i18n="process">Zpracovat text</button>
+</section>
+
+<footer>
+  <span data-lang="cs">CLAT v<span class="ver">2.0.0-beta.1</span> © 2026 Petr Pořízka (Univerzita Palackého v Olomouci) • Licence <a href="https://opensource.org/licenses/MIT" target="_blank" rel="noopener">MIT</a> • Morfologická a syntaktická analýza: ÚFAL MFF UK (LINDAT/CLARIAH-CZ)</span>
+  <span data-lang="en" hidden>CLAT v<span class="ver">2.0.0-beta.1</span> © 2026 Petr Pořízka (Palacký University Olomouc) • License <a href="https://opensource.org/licenses/MIT" target="_blank" rel="noopener">MIT</a> • Morphological and syntactic analysis: ÚFAL, Faculty of Mathematics and Physics, Charles University (LINDAT/CLARIAH-CZ)</span>
+  <div class="muted small" id="usedModel"></div>
+</footer>
+</main>
+
+<!-- About / manual -->
+<div id="about" class="about-overlay" hidden>
+<section class="about-dialog" role="dialog" aria-modal="true" aria-labelledby="aboutTitle">
+
+<div data-lang="cs">
+  <div class="row" style="justify-content:space-between"><h2 id="aboutTitle">Uživatelská příručka a O programu</h2><button class="closeAbout" type="button">Zavřít</button></div>
+  <p><strong>Czech Language Annotation Tool (CLAT)</strong> slouží k morfologické a syntaktické anotaci českých textů pomocí nástrojů UDPipe 2 a MorphoDiTa, které provozuje ÚFAL MFF UK v infrastruktuře LINDAT/CLARIAH-CZ.</p>
+
+  <h3>Rychlý postup</h3>
+  <ol class="manual-list">
+    <li>Zvolte nástroj a model. Seznam obsahuje pouze modely pro češtinu a načítá se ze služby LINDAT; výchozí model je předvybrán.</li>
+    <li>Vložte text do pole <em>Vstupní text</em>, nebo načtěte jeden či více souborů .txt, případně celou složku.</li>
+    <li>Vyberte výstupní formát a volby pro daný nástroj a klikněte na <em>Zpracovat text</em> (nebo stiskněte Ctrl+Enter).</li>
+    <li>Výsledek zkontrolujte v pravém poli. Můžete jej zkopírovat nebo exportovat.</li>
+  </ol>
+
+  <h3>Nástroje</h3>
+  <p><strong>UDPipe 2</strong> provádí tokenizaci, lemmatizaci, morfologické značkování podle Universal Dependencies (UPOS, FEATS) i poziční značkou PDT (XPOS) a závislostní syntaktickou analýzu (HEAD, DEPREL). <strong>MorphoDiTa</strong> provádí tokenizaci, lemmatizaci a morfologické značkování poziční značkou PDT a umí vypsat všechny možné analýzy tvaru ze slovníku MorfFlex.</p>
+
+  <h3>Volby UDPipe</h3>
+  <ul class="manual-list">
+    <li><em>conllu</em>: vybrané sloupce formátu CoNLL-U (ID, FORM, LEMMA, UPOS, XPOS, FEATS, HEAD, DEPREL) a volitelně komentáře s textem věty.</li>
+    <li><em>plain</em>: každá věta na samostatném řádku, ve slovních formách nebo v lemmatech. Víceslovné tokeny (např. <em>abychom</em>) se ve formách vypisují tak, jak stojí v textu, v lemmatech po syntaktických slovech (<em>aby být</em>).</li>
+    <li><em>vertical</em>: každý token na samostatném řádku, věty oddělené prázdným řádkem.</li>
+    <li>Syntaktická analýza se spouští jen tehdy, je-li zaškrtnut sloupec HEAD nebo DEPREL; bez nich je zpracování rychlejší.</li>
+  </ul>
+
+  <h3>Volby MorphoDiTa</h3>
+  <ul class="manual-list">
+    <li><em>vertical</em>: tokeny pod sebou, věty oddělené prázdným řádkem; <em>horizontal</em>: pro každou větu řádek forem, lemmat a značek; <em>tabular</em>: tabulka se zvolenými sloupci a volitelným záhlavím.</li>
+    <li><em>xml / xml-vertical</em>: lze nastavit názvy elementů a atributů, kořenový element a ID vět a tokenů. Speciální znaky se escapují vždy, aby výsledek bylo platné XML.</li>
+    <li><em>Holé lemma</em> odstraní z lemmatu číslo významu a technické komentáře (např. <em>být-1_^…</em> → <em>být</em>).</li>
+    <li><em>Pouze slovní druh</em> zkrátí poziční značku na její první pozici (N, A, V…).</li>
+    <li><em>Guesser</em> odhaduje lemma a značku slov, která nejsou ve slovníku.</li>
+    <li><em>Zobrazit všechny možné analýzy</em> vypíše ke každému tvaru všechny kombinace lemma|značka, které slovník připouští. Pořadí nevyjadřuje pravděpodobnost; vybranou analýzu určuje tagger v hlavních sloupcích.</li>
+  </ul>
+
+  <h3>Import a export</h3>
+  <p>Importovat lze textové soubory v kódování UTF-8; soubory, které nejsou platné UTF-8, se načtou jako Windows-1250. Při importu složky se načtou všechny soubory .txt seřazené podle názvu. Export: TXT zachová výstup beze změny, CSV (UTF-8 s BOM pro Excel) a XLSX rozdělí řádky podle tabulátorů do buněk, XML uloží výstup formátu xml nebo xml-vertical. CSV používá jako oddělovač čárku; česká verze Excelu očekává středník a může data načíst do jednoho sloupce nebo převést tvary jako „1.2.“ na data, proto pro Excel volte XLSX. Pro XLSX se při prvním exportu načte knihovna SheetJS, je proto potřeba připojení k internetu.</p>
+
+  <h3>Online zpracování a soukromí</h3>
+  <p>Text se odesílá ke zpracování na server LINDAT/CLARIAH-CZ. Nevkládejte důvěrné ani osobní údaje. Modely jsou licencovány pro nekomerční užití (CC BY-NC-SA).</p>
+
+  <h3>Citace (ISO 690)</h3>
+  <p class="citation"><strong>Aplikace:</strong> POŘÍZKA, Petr. <em>Czech Language Annotation Tool (CLAT): webový nástroj pro morfologickou a syntaktickou anotaci českých textů</em> [software]. Verze <span class="ver">2.0.0-beta.1</span>. Olomouc: Univerzita Palackého v Olomouci, 2026.</p>
+  <p class="citation"><strong>UDPipe:</strong> STRAKA, Milan. UDPipe 2.0 Prototype at CoNLL 2018 UD Shared Task. In: <em>Proceedings of the CoNLL 2018 Shared Task: Multilingual Parsing from Raw Text to Universal Dependencies</em>. Brussels: Association for Computational Linguistics, 2018, s. 197–207.</p>
+  <p class="citation"><strong>MorphoDiTa:</strong> STRAKOVÁ, Jana, Milan STRAKA a Jan HAJIČ. Open-Source Tools for Morphology, Lemmatization, POS Tagging and Named Entity Recognition. In: <em>Proceedings of 52nd Annual Meeting of the Association for Computational Linguistics: System Demonstrations</em>. Baltimore: Association for Computational Linguistics, 2014, s. 13–18.</p>
+  <p class="muted small">Uveďte také skutečně použitý model; jeho název se po zpracování zobrazí v zápatí aplikace (např. czech-pdt-ud-2.15-241121 nebo czech-morfflex2.0-pdtc1.0-220710).</p>
+
+  <h3>Licence</h3>
+  <p>CLAT v<span class="ver">2.0.0-beta.1</span> © 2026 Petr Pořízka (Univerzita Palackého v Olomouci). Licence MIT dovoluje volné užívání, kopírování, úpravy a šíření při zachování upozornění o autorských právech a licenční doložky. Software se poskytuje „tak, jak je“, bez záruk. <a href="https://opensource.org/licenses/MIT" target="_blank" rel="noopener">Plné znění licence MIT</a>.</p>
+</div>
+
+<div data-lang="en" hidden>
+  <div class="row" style="justify-content:space-between"><h2 id="aboutTitleEn">User Manual and About</h2><button class="closeAbout" type="button">Close</button></div>
+  <p><strong>Czech Language Annotation Tool (CLAT)</strong> performs morphological and syntactic annotation of Czech texts using UDPipe 2 and MorphoDiTa, operated by ÚFAL, Charles University, within the LINDAT/CLARIAH-CZ infrastructure.</p>
+
+  <h3>Quick start</h3>
+  <ol class="manual-list">
+    <li>Select a tool and a model. The list contains Czech models only and is loaded from LINDAT; the default model is preselected.</li>
+    <li>Enter text in the <em>Input text</em> field, or import one or more .txt files or a whole folder.</li>
+    <li>Choose an output format and the tool's options, then click <em>Process text</em> (or press Ctrl+Enter).</li>
+    <li>Review the result in the right-hand field. Copy it or export it.</li>
+  </ol>
+
+  <h3>Tools</h3>
+  <p><strong>UDPipe 2</strong> performs tokenization, lemmatization, morphological tagging with Universal Dependencies tags (UPOS, FEATS) and positional PDT tags (XPOS), and dependency parsing (HEAD, DEPREL). <strong>MorphoDiTa</strong> performs tokenization, lemmatization and positional PDT tagging, and can list all dictionary analyses of a word form from MorfFlex.</p>
+
+  <h3>UDPipe options</h3>
+  <ul class="manual-list">
+    <li><em>conllu</em>: selected CoNLL-U columns (ID, FORM, LEMMA, UPOS, XPOS, FEATS, HEAD, DEPREL), optionally with comments containing the sentence text.</li>
+    <li><em>plain</em>: one sentence per line, as word forms or lemmas. Multiword tokens (e.g. <em>abychom</em>) appear as written in forms and as syntactic words in lemmas (<em>aby být</em>).</li>
+    <li><em>vertical</em>: one token per line, sentences separated by a blank line.</li>
+    <li>Parsing runs only when HEAD or DEPREL is selected; without them processing is faster.</li>
+  </ul>
+
+  <h3>MorphoDiTa options</h3>
+  <ul class="manual-list">
+    <li><em>vertical</em>: one token per line, sentences separated by a blank line; <em>horizontal</em>: lines of forms, lemmas and tags for each sentence; <em>tabular</em>: a table with selected columns and an optional header.</li>
+    <li><em>xml / xml-vertical</em>: configurable element and attribute names, root element and sentence/token IDs. Special characters are always escaped so the output is valid XML.</li>
+    <li><em>Raw lemma</em> removes sense numbers and technical comments from lemmas (e.g. <em>být-1_^…</em> → <em>být</em>).</li>
+    <li><em>POS only</em> shortens the positional tag to its first position (N, A, V…).</li>
+    <li><em>Guesser</em> guesses lemmas and tags of words missing from the dictionary.</li>
+    <li><em>Show all possible analyses</em> lists every lemma|tag combination the dictionary allows for each form. The order does not express probability; the tagger's choice is shown in the main columns.</li>
+  </ul>
+
+  <h3>Import and export</h3>
+  <p>Import UTF-8 text files; files that are not valid UTF-8 are read as Windows-1250. Importing a folder loads all .txt files sorted by name. Export: TXT keeps the output unchanged, CSV (UTF-8 with BOM for Excel) and XLSX split lines into cells at tabs, XML saves output of the xml or xml-vertical format. CSV is comma-separated; Excel with a Czech locale expects semicolons and may put everything in one column or turn forms such as “1.2.” into dates, so use XLSX for Excel. XLSX export loads the SheetJS library on first use and needs an internet connection.</p>
+
+  <h3>Online processing and privacy</h3>
+  <p>Text is sent for processing to the LINDAT/CLARIAH-CZ server. Do not submit confidential or personal data. The models are licensed for non-commercial use (CC BY-NC-SA).</p>
+
+  <h3>Citation (ISO 690)</h3>
+  <p class="citation"><strong>Application:</strong> POŘÍZKA, Petr. <em>Czech Language Annotation Tool (CLAT): a web tool for morphological and syntactic annotation of Czech texts</em> [software]. Version <span class="ver">2.0.0-beta.1</span>. Olomouc: Palacký University Olomouc, 2026.</p>
+  <p class="citation"><strong>UDPipe:</strong> STRAKA, Milan. UDPipe 2.0 Prototype at CoNLL 2018 UD Shared Task. In: <em>Proceedings of the CoNLL 2018 Shared Task: Multilingual Parsing from Raw Text to Universal Dependencies</em>. Brussels: Association for Computational Linguistics, 2018, pp. 197–207.</p>
+  <p class="citation"><strong>MorphoDiTa:</strong> STRAKOVÁ, Jana, Milan STRAKA and Jan HAJIČ. Open-Source Tools for Morphology, Lemmatization, POS Tagging and Named Entity Recognition. In: <em>Proceedings of 52nd Annual Meeting of the Association for Computational Linguistics: System Demonstrations</em>. Baltimore: Association for Computational Linguistics, 2014, pp. 13–18.</p>
+  <p class="muted small">Also cite the model actually used; its name is shown in the application footer after processing (e.g. czech-pdt-ud-2.15-241121 or czech-morfflex2.0-pdtc1.0-220710).</p>
+
+  <h3>License</h3>
+  <p>CLAT v<span class="ver">2.0.0-beta.1</span> © 2026 Petr Pořízka (Palacký University Olomouc). The MIT License permits free use, copying, modification and distribution provided the copyright notice and license notice are retained. The software is provided “as is”, without warranty. <a href="https://opensource.org/licenses/MIT" target="_blank" rel="noopener">Full MIT license</a>.</p>
+</div>
+
+</section>
+</div>
+
+<script>
+"use strict";
+
+/* ===== configuration ===== */
+const VERSION = "2.0.0-beta.1";   // single source of the version number (see the versioning rules)
+const API = {
+  udpipe: "https://lindat.mff.cuni.cz/services/udpipe/api/",
+  morphodita: "https://lindat.mff.cuni.cz/services/morphodita/api/"
+};
+const TIMEOUT_MS = 180000;   // 3 min per request
+const XLSX_LIB = "https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js";
+/* used only when the model list cannot be loaded from LINDAT */
+const FALLBACK = {
+  udpipe: ["czech-pdt-ud-2.15-241121", "czech-cac-ud-2.15-241121", "czech-cltt-ud-2.15-241121", "czech-fictree-ud-2.15-241121"],
+  morphodita: ["czech-morfflex2.0-pdtc1.0-220710", "czech-morfflex2.0-220710"]
+};
+const isCzech = name => /^czech[-_]/i.test(name);
+
+/* ===== i18n ===== */
+const T = {
+  cs: {
+    subtitle: "Morfologická a syntaktická analýza češtiny pomocí UDPipe a MorphoDiTa",
+    about: "O programu", noticeHead: "Online zpracování:",
+    noticeText: "text se odesílá službě LINDAT/CLARIAH-CZ (ÚFAL MFF UK). Je potřeba internetové připojení. Nevkládejte důvěrné ani osobní údaje.",
+    tool: "Nástroj", model: "Model", refresh: "Obnovit seznam", modelHint: "Nabízejí se pouze modely pro češtinu.",
+    input: "Vstupní text", importFile: "Importovat soubor", importDir: "Importovat složku .txt", clear: "Vymazat",
+    output: "Výsledek", copy: "Kopírovat", export: "Exportovat",
+    udSettings: "Nastavení UDPipe", mdSettings: "Nastavení MorphoDiTa", format: "Formát",
+    conlluSettings: "Nastavení CoNLL-U", verticalSettings: "Nastavení vertikálního formátu", plainSettings: "Nastavení prostého textu",
+    comments: "Komentáře", numbering: "Číslování", lemmasInstead: "Zobrazit lemmata místo slovních forem",
+    general: "Společná nastavení", rawLemma: "Holé lemma (bez technických přípon)", singlePos: "Pouze slovní druh (1. pozice značky)",
+    guesser: "Guesser pro neznámá slova", analyses: "Zobrazit všechny možné analýzy",
+    verticalFmt: "Vertikální formát", horizontalFmt: "Horizontální formát", tabularFmt: "Tabulkový formát",
+    form: "Forma", tag: "Značka", showHeader: "Zobrazit záhlaví",
+    xmlSettings: "Nastavení XML", rootElem: "Kořenový element", useRoot: "Použít kořenový element", addIds: "Přidat ID",
+    sentElem: "Element věty", tokElem: "Element tokenu", lemmaAttr: "Atribut lemma", tagAttr: "Atribut značky",
+    toolbarHint: "Analýza může chvíli trvat podle délky textu a dostupnosti služby. Zkratka: Ctrl+Enter.",
+    process: "Zpracovat text",
+    inputPh: "Vložte text k analýze…", outputPh: "Zde se zobrazí výsledek…",
+    stats: (c, w) => `${c} znaků · ${w} slov`,
+    ready: "Připraveno", loadingModels: "Načítám seznam modelů…", modelsLoaded: n => `Načteno českých modelů: ${n}.`,
+    modelsFallback: "Seznam modelů ze služby není dostupný; použit vestavěný seznam.",
+    noText: "Nejprve vložte text.", noModel: "Vyberte model.", processing: "Zpracovávám…",
+    done: ms => `Analýza dokončena (${(ms / 1000).toFixed(1)} s).`, usedModel: m => `Použitý model: ${m}`,
+    copied: "Výsledek zkopírován.", nothing: "Není co exportovat.", exported: f => `Uloženo: ${f}`,
+    notXml: "Výstup není XML. V MorphoDiTa zvolte formát xml nebo xml-vertical, nebo exportujte jako txt.",
+    imported: n => `Načteno souborů: ${n}.`, noTxt: "Nebyly nalezeny žádné soubory .txt.",
+    errNetwork: "Server LINDAT je nedostupný nebo prohlížeč požadavek zablokoval (síť / CORS).",
+    errTimeout: "Služba neodpověděla do 3 minut. Zkuste kratší text.",
+    errXlsx: "Knihovnu pro export XLSX se nepodařilo načíst. Zkontrolujte připojení.",
+    errBadXml: n => `Neplatný název XML elementu nebo atributu: ${n}`,
+    errNoResult: "Služba nevrátila výsledek.",
+    hdr: ["Forma", "Lemma", "Značka"], hLabels: ["Formy", "Lemmata", "Značky"],
+    switchTo: "English", switchLabel: "Switch language to English", sheet: "Analýza", filePrefix: "analyza"
+  },
+  en: {
+    subtitle: "Morphological and syntactic analysis of Czech using UDPipe and MorphoDiTa",
+    about: "About", noticeHead: "Online processing:",
+    noticeText: "text is sent to the LINDAT/CLARIAH-CZ service (ÚFAL, Charles University). An internet connection is required. Do not submit confidential or personal data.",
+    tool: "Tool", model: "Model", refresh: "Refresh list", modelHint: "Only Czech models are offered.",
+    input: "Input text", importFile: "Import file", importDir: "Import .txt folder", clear: "Clear",
+    output: "Result", copy: "Copy", export: "Export",
+    udSettings: "UDPipe settings", mdSettings: "MorphoDiTa settings", format: "Format",
+    conlluSettings: "CoNLL-U settings", verticalSettings: "Vertical format settings", plainSettings: "Plain text settings",
+    comments: "Comments", numbering: "Numbering", lemmasInstead: "Show lemmas instead of word forms",
+    general: "General settings", rawLemma: "Raw lemma (no technical suffixes)", singlePos: "POS only (1st tag position)",
+    guesser: "Guesser for unknown words", analyses: "Show all possible analyses",
+    verticalFmt: "Vertical format", horizontalFmt: "Horizontal format", tabularFmt: "Tabular format",
+    form: "Form", tag: "Tag", showHeader: "Show header",
+    xmlSettings: "XML settings", rootElem: "Root element", useRoot: "Use root element", addIds: "Add IDs",
+    sentElem: "Sentence element", tokElem: "Token element", lemmaAttr: "Lemma attribute", tagAttr: "Tag attribute",
+    toolbarHint: "Processing time depends on text length and service availability. Shortcut: Ctrl+Enter.",
+    process: "Process text",
+    inputPh: "Enter text to annotate…", outputPh: "The result will appear here…",
+    stats: (c, w) => `${c} characters · ${w} words`,
+    ready: "Ready", loadingModels: "Loading model list…", modelsLoaded: n => `Czech models loaded: ${n}.`,
+    modelsFallback: "The service model list is unavailable; using the built-in list.",
+    noText: "Enter some text first.", noModel: "Select a model.", processing: "Processing…",
+    done: ms => `Analysis complete (${(ms / 1000).toFixed(1)} s).`, usedModel: m => `Model used: ${m}`,
+    copied: "Result copied.", nothing: "There is nothing to export.", exported: f => `Saved: ${f}`,
+    notXml: "The output is not XML. Choose the xml or xml-vertical format in MorphoDiTa, or export as txt.",
+    imported: n => `Files loaded: ${n}.`, noTxt: "No .txt files found.",
+    errNetwork: "The LINDAT server is unreachable or the browser blocked the request (network / CORS).",
+    errTimeout: "The service did not respond within 3 minutes. Try a shorter text.",
+    errXlsx: "Could not load the XLSX export library. Check your internet connection.",
+    errBadXml: n => `Invalid XML element or attribute name: ${n}`,
+    errNoResult: "The service returned no result.",
+    hdr: ["Form", "Lemma", "Tag"], hLabels: ["Forms", "Lemmas", "Tags"],
+    switchTo: "Čeština", switchLabel: "Přepnout jazyk do češtiny", sheet: "Analysis", filePrefix: "analysis"
+  }
+};
+let lang = "cs";
+try { lang = localStorage.getItem("clat_language") === "en" ? "en" : "cs"; } catch (e) {}
+const t = (key, ...a) => { const v = T[lang][key]; return typeof v === "function" ? v(...a) : v; };
+
+/* ===== helpers ===== */
+const $ = id => document.getElementById(id);
+const on = id => $(id).checked;
+const tool = () => document.querySelector('input[name="tool"]:checked').value;
+let lastStatus = ["ready", ""], lastModel = "";
+
+function status(key, kind = "", ...args) {
+  lastStatus = [key, kind, args];
+  const s = $("status");
+  s.textContent = T[lang][key] !== undefined ? t(key, ...args) : key;
+  s.className = "status " + kind;
+}
+function fail(e) { status(e.message || String(e), "error"); }
+
+function setLanguage(next) {
+  lang = next;
+  document.documentElement.lang = next;
+  document.querySelectorAll("[data-i18n]").forEach(el => { el.textContent = t(el.dataset.i18n); });
+  document.querySelectorAll("[data-lang]").forEach(el => { el.hidden = el.dataset.lang !== next; });
+  $("language").textContent = t("switchTo");
+  $("language").setAttribute("aria-label", t("switchLabel"));
+  $("about").querySelector("[role=dialog]").setAttribute("aria-labelledby", next === "en" ? "aboutTitleEn" : "aboutTitle");
+  $("input").placeholder = t("inputPh");
+  $("output").placeholder = t("outputPh");
+  $("usedModel").textContent = lastModel ? t("usedModel", lastModel) : "";
+  updateStats();
+  status(lastStatus[0], lastStatus[1], ...(lastStatus[2] || []));
+  try { localStorage.setItem("clat_language", next); } catch (e) {}
+}
+
+function updateStats() {
+  const v = $("input").value, trimmed = v.trim();
+  $("stats").textContent = t("stats", v.length, trimmed ? trimmed.split(/\s+/).length : 0);
+}
+
+function escXml(s) {
+  return String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+                        .replace(/"/g, "&quot;").replace(/'/g, "&apos;");
+}
+function xmlName(id, fallback) {
+  const v = $(id).value.trim() || fallback;
+  if (!/^[A-Za-z_][\w.\-]*$/.test(v)) throw new Error(t("errBadXml", v));
+  return v;
+}
+
+async function api(service, method, params) {
+  let res;
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), TIMEOUT_MS);
+  try {
+    res = params
+      ? await fetch(API[service] + method, { method: "POST", body: new URLSearchParams(params), signal: ctrl.signal })
+      : await fetch(API[service] + method, { signal: ctrl.signal });
+  } catch (e) {
+    throw new Error(e.name === "AbortError" ? t("errTimeout") : t("errNetwork"));
+  } finally { clearTimeout(timer); }
+  const txt = await res.text();
+  if (!res.ok) throw new Error(`HTTP ${res.status}: ${txt.slice(0, 300)}`);
+  let j;
+  try { j = JSON.parse(txt); } catch (e) { throw new Error(txt.slice(0, 300)); }
+  if (j.error) throw new Error(j.error);
+  return j;
+}
+
+/* ===== models (Czech only) ===== */
+const models = {};
+async function loadModels(service, force = false) {
+  if (models[service] && !force) { fillModels(); return; }
+  status("loadingModels");
+  try {
+    const d = await api(service, "models");
+    const all = d.models || {};
+    let names = Object.keys(all).filter(isCzech);
+    if (service === "udpipe") names = names.filter(n => Array.isArray(all[n]) ? all[n].includes("tagger") : true);
+    if (!names.length) throw new Error("empty");
+    names.sort();
+    models[service] = { names, def: isCzech(d.default_model || "") ? d.default_model : null };
+    status("modelsLoaded", "success", names.length);
+  } catch (e) {
+    models[service] = { names: FALLBACK[service], def: FALLBACK[service][0] };
+    status("modelsFallback", "error");
+  }
+  if (service === tool()) fillModels();
+}
+function fillModels() {
+  const m = models[tool()], sel = $("model"), prev = sel.value;
+  sel.replaceChildren();
+  if (!m) return;
+  for (const n of m.names) sel.append(new Option(n, n));
+  if (m.names.includes(prev)) sel.value = prev;
+  else if (m.def && m.names.includes(m.def)) sel.value = m.def;
+  else {
+    const pdt = m.names.filter(n => /pdt/.test(n)).pop();   // newest PDT-based model
+    if (pdt) sel.value = pdt;
+  }
+}
+
+/* ===== UDPipe ===== */
+const UD_COLS = { FORM: 1, LEMMA: 2, UPOS: 3, XPOS: 4, FEATS: 5, HEAD: 6, DEPREL: 7 };
+
+function udNeedsParser(fmt) {
+  if (fmt === "conllu") return on("cuHead") || on("cuDeprel");
+  if (fmt === "vertical") return on("uvHead") || on("uvDeprel");
+  return false;
+}
+
+async function processUDPipe(text, model) {
+  const fmt = $("udFormat").value;
+  const params = { data: text, model, tokenizer: "", tagger: "", output: "conllu" };
+  if (udNeedsParser(fmt)) params.parser = "";
+  const j = await api("udpipe", "process", params);
+  if (typeof j.result !== "string") throw new Error(t("errNoResult"));
+  const out = fmt === "conllu" ? formatConllu(j.result) : fmt === "plain" ? formatPlain(j.result) : formatUdVertical(j.result);
+  return { out, model: j.model || model };
+}
+
+function udCols(parts, prefix) {
+  const cols = [];
+  for (const [name, idx] of Object.entries(UD_COLS)) {
+    const id = prefix + name.charAt(0) + name.slice(1).toLowerCase();
+    if (on(id)) cols.push(parts[idx]);
+  }
+  return cols;
+}
+
+function formatConllu(text) {
+  const out = [];
+  for (const line of text.split(/\r?\n/)) {
+    if (!line.trim()) { out.push(""); continue; }
+    if (line.startsWith("#")) { if (on("cuComments")) out.push(line); continue; }
+    const p = line.split("\t");
+    if (p.length < 10) continue;
+    const cols = on("cuNum") ? [p[0], ...udCols(p, "cu")] : udCols(p, "cu");
+    out.push(cols.join("\t"));
+  }
+  return out.join("\n").replace(/\n{3,}/g, "\n\n").trim();
+}
+
+function formatUdVertical(text) {
+  const out = [];
+  for (const line of text.split(/\r?\n/)) {
+    if (!line.trim()) { out.push(""); continue; }
+    if (line.startsWith("#")) continue;
+    const p = line.split("\t");
+    if (p.length < 10) continue;
+    const cols = udCols(p, "uv");
+    if (cols.length) out.push(cols.join("\t"));
+  }
+  return out.join("\n").replace(/\n{3,}/g, "\n\n").trim();
+}
+
+/* one sentence per line; multiword tokens as written (forms) or as syntactic words (lemmas) */
+function formatPlain(text) {
+  const lemmas = on("upLemmas"), sents = [];
+  let cur = [], skipUntil = 0;
+  for (const line of text.split(/\r?\n/)) {
+    if (!line.trim()) { if (cur.length) sents.push(cur.join(" ")); cur = []; skipUntil = 0; continue; }
+    if (line.startsWith("#")) continue;
+    const p = line.split("\t");
+    if (p.length < 10 || p[0].includes(".")) continue;
+    if (p[0].includes("-")) {
+      if (!lemmas) { cur.push(p[1]); skipUntil = Number(p[0].split("-")[1]); }
+      continue;
+    }
+    if (!lemmas && Number(p[0]) <= skipUntil) continue;
+    cur.push(lemmas ? p[2] : p[1]);
+  }
+  if (cur.length) sents.push(cur.join(" "));
+  return sents.join("\n");
+}
+
+/* ===== MorphoDiTa ===== */
+async function processMorphoDiTa(text, model) {
+  const params = { data: text, model, output: "json", guesser: on("mdGuesser") ? "yes" : "no" };
+  if (on("mdRaw")) params.convert_tagset = "strip_lemma_id";
+  const tagged = await api("morphodita", "tag", params);
+  if (!Array.isArray(tagged.result)) throw new Error(t("errNoResult"));
+  const analyzed = on("mdAnalyses") ? (await api("morphodita", "analyze", params)).result : null;
+  const pos = tag => on("mdSinglePos") ? String(tag || "").charAt(0) : tag;
+
+  let id = 1;
+  const sentences = tagged.result.map((sent, si) => sent.map((tok, ti) => {
+    const a = { form: tok.token, lemma: tok.lemma, tag: pos(tok.tag), id: id++ };
+    const an = analyzed?.[si]?.[ti]?.analyses;
+    if (Array.isArray(an) && an.length) a.analyses = [...new Set(an.map(x => x.lemma + "|" + pos(x.tag)))];
+    return a;
+  }));
+  return { out: formatMorpho(sentences), model: tagged.model || model };
+}
+
+function formatMorpho(sentences) {
+  const fmt = $("mdFormat").value, out = [];
+
+  if (fmt === "vertical" || fmt === "tabular") {
+    const pre = fmt === "vertical" ? "mv" : "mt";
+    const spec = [[pre + "Form", "form", 0], [pre + "Lemma", "lemma", 1], [pre + "Tag", "tag", 2]].filter(s => on(s[0]));
+    if (fmt === "tabular" && on("mtHeader")) out.push(spec.map(s => t("hdr")[s[2]]).join("\t"));
+    sentences.forEach((sent, si) => {
+      if (fmt === "vertical" && si > 0) out.push("");
+      for (const a of sent) {
+        out.push(spec.map(s => a[s[1]]).join("\t"));
+        if (a.analyses) out.push("\t→ " + a.analyses.join(", "));
+      }
+    });
+    return out.join("\n");
+  }
+
+  if (fmt === "horizontal") {
+    const L = t("hLabels");
+    sentences.forEach((sent, si) => {
+      if (si > 0) out.push("");
+      if (on("mhForm")) out.push(L[0] + ": " + sent.map(a => a.form).join(" "));
+      if (on("mhLemma")) out.push(L[1] + ": " + sent.map(a => a.lemma).join(" "));
+      if (on("mhTag")) out.push(L[2] + ": " + sent.map(a => a.tag).join(" "));
+      for (const a of sent) if (a.analyses) out.push("  " + a.form + " → " + a.analyses.join(", "));
+    });
+    return out.join("\n");
+  }
+
+  /* xml, xml-vertical: always escaped, single root element */
+  const root = xmlName("xRoot", "document"), sEl = xmlName("xSent", "sentence"), tEl = xmlName("xTok", "token");
+  const lAt = xmlName("xLemma", "lemma"), tAt = xmlName("xTag", "tag");
+  const ids = on("xIds"), useRoot = on("xUseRoot"), i0 = useRoot ? "  " : "";
+  out.push('<?xml version="1.0" encoding="UTF-8"?>');
+  if (useRoot) out.push(`<${root}>`);
+  sentences.forEach((sent, si) => {
+    out.push(`${i0}<${sEl}${ids ? ` id="s${si + 1}"` : ""}>`);
+    for (const a of sent) {
+      const tid = ids ? ` id="t${a.id}"` : "";
+      if (fmt === "xml") {
+        const open = `${i0}  <${tEl}${tid} ${lAt}="${escXml(a.lemma)}" ${tAt}="${escXml(a.tag)}">`;
+        if (a.analyses) {
+          out.push(open + escXml(a.form));
+          for (const x of a.analyses) out.push(`${i0}    <analysis>${escXml(x)}</analysis>`);
+          out.push(`${i0}  </${tEl}>`);
+        } else {
+          out.push(`${open}${escXml(a.form)}</${tEl}>`);
+        }
+      } else {
+        out.push(`${i0}  <${tEl}${tid}>`,
+                 `${i0}    <form>${escXml(a.form)}</form>`,
+                 `${i0}    <lemma>${escXml(a.lemma)}</lemma>`,
+                 `${i0}    <tag>${escXml(a.tag)}</tag>`);
+        if (a.analyses) {
+          out.push(`${i0}    <analyses>`);
+          for (const x of a.analyses) out.push(`${i0}      <analysis>${escXml(x)}</analysis>`);
+          out.push(`${i0}    </analyses>`);
+        }
+        out.push(`${i0}  </${tEl}>`);
+      }
+    }
+    out.push(`${i0}</${sEl}>`);
+  });
+  if (useRoot) out.push(`</${root}>`);
+  return out.join("\n");
+}
+
+/* ===== processing ===== */
+async function processText() {
+  const text = $("input").value.trim();
+  if (!text) { status("noText", "error"); return; }
+  const model = $("model").value;
+  if (!model) { status("noModel", "error"); return; }
+  const btn = $("process");
+  if (btn.disabled) return;   // Ctrl+Enter while a request is running
+  btn.disabled = true;
+  status("processing");
+  const t0 = performance.now();
+  try {
+    const r = tool() === "udpipe" ? await processUDPipe(text, model) : await processMorphoDiTa(text, model);
+    $("output").value = r.out;
+    lastModel = r.model;
+    $("usedModel").textContent = t("usedModel", lastModel);
+    status("done", "success", performance.now() - t0);
+  } catch (e) { fail(e); }
+  finally { btn.disabled = false; }
+}
+
+/* ===== import ===== */
+/* UTF-8 (BOM stripped); files that are not valid UTF-8 are read as Windows-1250 */
+async function readText(file) {
+  const buf = await file.arrayBuffer();
+  try { return new TextDecoder("utf-8", { fatal: true }).decode(buf); }
+  catch (e) { return new TextDecoder("windows-1250").decode(buf); }
+}
+async function importFiles(fileList, onlyTxt) {
+  let files = Array.from(fileList);
+  if (onlyTxt) files = files.filter(f => f.name.toLowerCase().endsWith(".txt"));
+  if (!files.length) { status("noTxt", "error"); return; }
+  files.sort((a, b) => (a.webkitRelativePath || a.name).localeCompare(b.webkitRelativePath || b.name));
+  $("input").value = (await Promise.all(files.map(readText))).join("\n\n");
+  updateStats();
+  status("imported", "success", files.length);
+}
+
+/* ===== export ===== */
+function rows(text) {
+  return text.split(/\r?\n/).filter(l => l.trim() && !l.startsWith("#")).map(l => l.split("\t"));
+}
+function csvCell(s) { return '"' + String(s).replace(/"/g, '""') + '"'; }
+function download(blob, name) {
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = name;
+  document.body.append(a);
+  a.click();
+  setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+  status("exported", "success", name);
+}
+function loadScript(src) {
+  return new Promise((resolve, reject) => {
+    const s = document.createElement("script");
+    s.src = src; s.onload = resolve; s.onerror = () => reject(new Error(t("errXlsx")));
+    document.head.append(s);
+  });
+}
+async function exportResults() {
+  const value = $("output").value;
+  if (!value.trim()) { status("nothing", "error"); return; }
+  const f = $("exportFormat").value;
+  const name = `${t("filePrefix")}_${new Date().toISOString().slice(0, 19).replace(/[:T]/g, "-")}.${f}`;
+  try {
+    if (f === "txt") download(new Blob([value], { type: "text/plain;charset=utf-8" }), name);
+    else if (f === "csv") {
+      const csv = rows(value).map(r => r.map(csvCell).join(",")).join("\r\n");
+      download(new Blob(["﻿" + csv], { type: "text/csv;charset=utf-8" }), name);
+    } else if (f === "xml") {
+      if (!value.trimStart().startsWith("<")) { status("notXml", "error"); return; }
+      const x = value.startsWith("<?xml") ? value : '<?xml version="1.0" encoding="UTF-8"?>\n' + value;
+      download(new Blob([x], { type: "application/xml;charset=utf-8" }), name);
+    } else if (f === "xlsx") {
+      if (!window.XLSX) await loadScript(XLSX_LIB);
+      const book = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(book, XLSX.utils.aoa_to_sheet(rows(value)), t("sheet"));
+      XLSX.writeFile(book, name);
+      status("exported", "success", name);
+    }
+  } catch (e) { fail(e); }
+}
+
+/* ===== visibility ===== */
+function updateTool() {
+  const ud = tool() === "udpipe";
+  $("udSection").hidden = !ud;
+  $("mdSection").hidden = ud;
+  $("model").replaceChildren();
+  loadModels(tool());
+}
+function toggleFormats() {
+  const u = $("udFormat").value;
+  $("udConllu").hidden = u !== "conllu";
+  $("udVertical").hidden = u !== "vertical";
+  $("udPlain").hidden = u !== "plain";
+  const m = $("mdFormat").value;
+  $("mdVertical").hidden = m !== "vertical";
+  $("mdHorizontal").hidden = m !== "horizontal";
+  $("mdTabular").hidden = m !== "tabular";
+  $("mdXml").hidden = !m.startsWith("xml");
+  $("xAttrs").hidden = m !== "xml";
+}
+
+/* ===== About dialog ===== */
+function openAbout() {
+  $("about").hidden = false;
+  document.body.style.overflow = "hidden";
+  $("aboutButton").setAttribute("aria-expanded", "true");
+  $("about").querySelector(`[data-lang="${lang}"] .closeAbout`).focus();
+}
+function closeAbout() {
+  $("about").hidden = true;
+  document.body.style.overflow = "";
+  $("aboutButton").setAttribute("aria-expanded", "false");
+  $("aboutButton").focus();
+}
+
+/* ===== wiring ===== */
+document.querySelectorAll('input[name="tool"]').forEach(r => r.addEventListener("change", updateTool));
+$("udFormat").addEventListener("change", toggleFormats);
+$("mdFormat").addEventListener("change", toggleFormats);
+$("refresh").addEventListener("click", () => loadModels(tool(), true));
+$("process").addEventListener("click", processText);
+$("input").addEventListener("input", updateStats);
+$("input").addEventListener("keydown", e => { if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) { e.preventDefault(); processText(); } });
+$("importFile").addEventListener("click", () => $("file").click());
+$("importDir").addEventListener("click", () => $("dir").click());
+$("file").addEventListener("change", e => { importFiles(e.target.files, false); e.target.value = ""; });
+$("dir").addEventListener("change", e => { importFiles(e.target.files, true); e.target.value = ""; });
+$("clear").addEventListener("click", () => { $("input").value = ""; $("output").value = ""; updateStats(); status("ready"); });
+$("copy").addEventListener("click", async () => {
+  if (!$("output").value) return;
+  try { await navigator.clipboard.writeText($("output").value); }
+  catch (e) { $("output").select(); document.execCommand("copy"); }
+  status("copied", "success");
+});
+$("export").addEventListener("click", exportResults);
+$("language").addEventListener("click", () => setLanguage(lang === "cs" ? "en" : "cs"));
+$("aboutButton").addEventListener("click", openAbout);
+document.querySelectorAll(".closeAbout").forEach(b => b.addEventListener("click", closeAbout));
+$("about").addEventListener("click", e => { if (e.target === $("about")) closeAbout(); });
+document.addEventListener("keydown", e => { if (e.key === "Escape" && !$("about").hidden) closeAbout(); });
+
+document.querySelectorAll(".ver").forEach(el => { el.textContent = VERSION; });
+document.title = `Czech Language Annotation Tool (CLAT) ${VERSION}`;
+setLanguage(lang);
+toggleFormats();
+loadModels("udpipe");
+</script>
+</body>
+</html>

@@ -1,0 +1,4 @@
+PyQt5
+openpyxl
+ufal.udpipe
+ufal.morphodita
