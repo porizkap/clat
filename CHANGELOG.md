@@ -10,6 +10,7 @@ Changes after testing beta.1.
 - The Escape XML option is back (on by default); without escaping the output may not be valid XML.
 - XML-vertical: configurable names of the form, lemma and tag elements.
 - Horizontal scrolling in the Result field; long lines are no longer wrapped.
+- UDPipe: “Raw lemma (no technical suffixes)” for all output formats; some models return PDT lemmas with sense numbers and technical suffixes (e.g. `v-1`, `umění_^(*2t)`).
 
 ### Changed
 - “Add IDs” now says where IDs are added: “Add IDs (to sentence and token elements)”.

@@ -133,6 +133,7 @@ footer a{color:#075985}
     <label><span data-i18n="format">Formát</span>
       <select id="udFormat"><option>conllu</option><option>plain</option><option>vertical</option></select>
     </label>
+    <label><input id="udRaw" type="checkbox"> <span data-i18n="rawLemma">Základní lemma (bez technických přípon)</span></label>
   </div>
   <fieldset id="udConllu">
     <legend data-i18n="conlluSettings">Nastavení CoNLL-U</legend>
@@ -268,6 +269,7 @@ footer a{color:#075985}
     <li><em>conllu</em>: vybrané sloupce formátu CoNLL-U (ID, FORM, LEMMA, UPOS, XPOS, FEATS, HEAD, DEPREL) a volitelně komentáře s textem věty.</li>
     <li><em>plain</em>: každá věta na samostatném řádku, ve slovních formách nebo v lemmatech. Víceslovné tokeny (např. <em>abychom</em>) se ve formách vypisují tak, jak stojí v textu, v lemmatech po syntaktických slovech (<em>aby být</em>).</li>
     <li><em>vertical</em>: každý token na samostatném řádku, věty oddělené prázdným řádkem.</li>
+    <li><em>Základní lemma</em> odstraní z lemmatu číslo významu a technické přípony PDT, které některé modely vracejí (např. <em>v-1</em> → <em>v</em>, <em>umění_^(*2t)</em> → <em>umění</em>). Platí pro všechny tři formáty.</li>
     <li>Syntaktická analýza se spouští jen tehdy, je-li zaškrtnut sloupec HEAD nebo DEPREL; bez nich je zpracování rychlejší.</li>
   </ul>
 
@@ -317,6 +319,7 @@ footer a{color:#075985}
     <li><em>conllu</em>: selected CoNLL-U columns (ID, FORM, LEMMA, UPOS, XPOS, FEATS, HEAD, DEPREL), optionally with comments containing the sentence text.</li>
     <li><em>plain</em>: one sentence per line, as word forms or lemmas. Multiword tokens (e.g. <em>abychom</em>) appear as written in forms and as syntactic words in lemmas (<em>aby být</em>).</li>
     <li><em>vertical</em>: one token per line, sentences separated by a blank line.</li>
+    <li><em>Raw lemma</em> removes the sense number and PDT technical suffixes that some models return (e.g. <em>v-1</em> → <em>v</em>, <em>umění_^(*2t)</em> → <em>umění</em>). It applies to all three formats.</li>
     <li>Parsing runs only when HEAD or DEPREL is selected; without them processing is faster.</li>
   </ul>
 
@@ -562,11 +565,22 @@ async function processUDPipe(text, model) {
   return { out, model: j.model || model };
 }
 
+/* PDT-style lemma -> raw lemma: drops the sense number (v-1, být-2) and technical
+   suffixes (`..., _^(...), _:T, _;S, _,t). A hyphen is cut only after a letter and
+   before one digit at the end or before a suffix, so "-", "1-2", "Covid-19" and "Rakousko-Uhersko" stay. */
+const LEMMA_TECH = /(?<=\p{L})-\d(?=$|[`_])|`|_[\^:;,]/u;
+function rawUdLemma(lemma) {
+  if (!lemma || lemma === "_") return lemma;
+  const m = LEMMA_TECH.exec(lemma);
+  return m && m.index > 0 ? lemma.slice(0, m.index) : lemma;
+}
+const udLemma = l => on("udRaw") ? rawUdLemma(l) : l;
+
 function udCols(parts, prefix) {
   const cols = [];
   for (const [name, idx] of Object.entries(UD_COLS)) {
     const id = prefix + name.charAt(0) + name.slice(1).toLowerCase();
-    if (on(id)) cols.push(parts[idx]);
+    if (on(id)) cols.push(idx === 2 ? udLemma(parts[idx]) : parts[idx]);
   }
   return cols;
 }
@@ -611,7 +625,7 @@ function formatPlain(text) {
       continue;
     }
     if (!lemmas && Number(p[0]) <= skipUntil) continue;
-    cur.push(lemmas ? p[2] : p[1]);
+    cur.push(lemmas ? udLemma(p[2]) : p[1]);
   }
   if (cur.length) sents.push(cur.join(" "));
   return sents.join("\n");
