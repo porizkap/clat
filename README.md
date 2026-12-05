@@ -1,13 +1,13 @@
 # CLAT – Czech Language Annotation Tool
 
-**Version 2.0.0-beta.1**
+**Version 2.0.0-beta.2** · Online: https://porizkap.github.io/clat/
 
-CLAT is a single-file web application for lemmatization, morphological tagging and dependency parsing of Czech texts. The analysis is done by [UDPipe 2](https://lindat.mff.cuni.cz/services/udpipe/) and [MorphoDiTa](https://lindat.mff.cuni.cz/services/morphodita/) through the REST APIs of the LINDAT/CLARIAH-CZ infrastructure (ÚFAL, Faculty of Mathematics and Physics, Charles University). The tool is developed for teaching at Palacký University Olomouc and distributed to students via Moodle. The user interface is available in Czech and English.
+CLAT is a single-file web application for lemmatization, morphological tagging and dependency parsing of Czech texts. The analysis is done by [UDPipe 2](https://lindat.mff.cuni.cz/services/udpipe/) and [MorphoDiTa](https://lindat.mff.cuni.cz/services/morphodita/) through the REST APIs of the LINDAT/CLARIAH-CZ infrastructure (ÚFAL, Faculty of Mathematics and Physics, Charles University). The tool is developed for teaching at Palacký University Olomouc. The user interface is available in Czech and English.
 
 ## Features
 
 - UDPipe 2: CoNLL-U output (selectable columns including HEAD and DEPREL), plain text, vertical
-- MorphoDiTa: vertical, horizontal, tabular, XML, XML-vertical; raw lemmas, POS only, guesser, all possible analyses
+- MorphoDiTa: vertical, horizontal, tabular, XML, XML-vertical (configurable element and attribute names, optional escaping); raw lemmas, POS only, guesser, all possible analyses
 - Czech models only, loaded from the service
 - import of .txt files or a whole folder (UTF-8, Windows-1250 as fallback)
 - export to TXT, CSV, XLSX, XML
@@ -38,7 +38,7 @@ Text is sent for processing to the LINDAT/CLARIAH-CZ server. Do not submit confi
 
 ## Citation
 
-POŘÍZKA, Petr. *Czech Language Annotation Tool (CLAT): a web tool for morphological and syntactic annotation of Czech texts* [software]. Version 2.0.0-beta.1. Olomouc: Palacký University Olomouc, 2026.
+POŘÍZKA, Petr. *Czech Language Annotation Tool (CLAT): a web tool for morphological and syntactic annotation of Czech texts* [software]. Version 2.0.0-beta.2. Olomouc: Palacký University Olomouc, 2026.
 
 Please also cite the tool and model you used:
 

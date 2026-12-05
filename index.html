@@ -30,6 +30,7 @@ button:disabled{opacity:.55;cursor:wait}
 .primary:hover:not(:disabled){background:#26333d;color:#fff}
 .area{display:grid;grid-template-columns:1fr 1fr;gap:14px}
 .area textarea{width:100%;height:300px;resize:vertical;font:.9rem/1.45 ui-monospace,Consolas,monospace;padding:10px;border:1px solid #aebbc8;border-radius:5px;tab-size:14}
+#output{white-space:pre;overflow:auto}
 .row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 [hidden]{display:none!important}
 .status{min-height:1.4em;font-size:.9rem;color:#526273}
@@ -111,7 +112,7 @@ footer a{color:#075985}
   </div>
   <div class="panel">
     <h2 data-i18n="output">Výsledek</h2>
-    <textarea id="output" readonly spellcheck="false"></textarea>
+    <textarea id="output" readonly spellcheck="false" wrap="off"></textarea>
     <div class="row">
       <button id="copy" type="button" data-i18n="copy">Kopírovat</button>
       <button id="export" type="button" data-i18n="export">Exportovat</button>
@@ -176,8 +177,8 @@ footer a{color:#075985}
   <fieldset>
     <legend data-i18n="general">Společná nastavení</legend>
     <div class="checkrow">
-      <label><input id="mdRaw" type="checkbox"> <span data-i18n="rawLemma">Holé lemma (bez technických přípon)</span></label>
-      <label><input id="mdSinglePos" type="checkbox"> <span data-i18n="singlePos">Pouze slovní druh (1. pozice značky)</span></label>
+      <label><input id="mdRaw" type="checkbox"> <span data-i18n="rawLemma">Základní lemma (bez technických přípon)</span></label>
+      <label><input id="mdSinglePos" type="checkbox"> <span data-i18n="singlePos">Pouze slovní druh (1. pozice tagu)</span></label>
       <label><input id="mdGuesser" type="checkbox" checked> <span data-i18n="guesser">Guesser pro neznámá slova</span></label>
       <label><input id="mdAnalyses" type="checkbox"> <span data-i18n="analyses">Zobrazit všechny možné analýzy</span></label>
     </div>
@@ -185,26 +186,26 @@ footer a{color:#075985}
   <fieldset id="mdVertical">
     <legend data-i18n="verticalFmt">Vertikální formát</legend>
     <div class="checkrow">
-      <label><input id="mvForm" type="checkbox" checked> <span data-i18n="form">Forma</span></label>
+      <label><input id="mvForm" type="checkbox" checked> <span data-i18n="form">Tvar</span></label>
       <label><input id="mvLemma" type="checkbox" checked> Lemma</label>
-      <label><input id="mvTag" type="checkbox" checked> <span data-i18n="tag">Značka</span></label>
+      <label><input id="mvTag" type="checkbox" checked> <span data-i18n="tag">Tag</span></label>
     </div>
   </fieldset>
   <fieldset id="mdHorizontal" hidden>
     <legend data-i18n="horizontalFmt">Horizontální formát</legend>
     <div class="checkrow">
-      <label><input id="mhForm" type="checkbox" checked> <span data-i18n="form">Forma</span></label>
+      <label><input id="mhForm" type="checkbox" checked> <span data-i18n="form">Tvar</span></label>
       <label><input id="mhLemma" type="checkbox" checked> Lemma</label>
-      <label><input id="mhTag" type="checkbox" checked> <span data-i18n="tag">Značka</span></label>
+      <label><input id="mhTag" type="checkbox" checked> <span data-i18n="tag">Tag</span></label>
     </div>
   </fieldset>
   <fieldset id="mdTabular" hidden>
     <legend data-i18n="tabularFmt">Tabulkový formát</legend>
     <div class="checkrow">
       <label><input id="mtHeader" type="checkbox" checked> <span data-i18n="showHeader">Zobrazit záhlaví</span></label>
-      <label><input id="mtForm" type="checkbox" checked> <span data-i18n="form">Forma</span></label>
+      <label><input id="mtForm" type="checkbox" checked> <span data-i18n="form">Tvar</span></label>
       <label><input id="mtLemma" type="checkbox" checked> Lemma</label>
-      <label><input id="mtTag" type="checkbox" checked> <span data-i18n="tag">Značka</span></label>
+      <label><input id="mtTag" type="checkbox" checked> <span data-i18n="tag">Tag</span></label>
     </div>
   </fieldset>
   <fieldset id="mdXml" hidden>
@@ -212,14 +213,20 @@ footer a{color:#075985}
     <div class="row compact">
       <label><span data-i18n="rootElem">Kořenový element</span> <input id="xRoot" type="text" value="document"></label>
       <label><input id="xUseRoot" type="checkbox" checked> <span data-i18n="useRoot">Použít kořenový element</span></label>
-      <label><input id="xIds" type="checkbox"> <span data-i18n="addIds">Přidat ID</span></label>
+      <label><input id="xIds" type="checkbox"> <span data-i18n="addIds">Přidat ID (k větám a tokenům)</span></label>
+      <label><input id="xEscape" type="checkbox" checked> <span data-i18n="escape">Escapovat XML</span></label>
     </div>
     <div class="row compact">
       <label><span data-i18n="sentElem">Element věty</span> <input id="xSent" type="text" value="sentence"></label>
       <label><span data-i18n="tokElem">Element tokenu</span> <input id="xTok" type="text" value="token"></label>
       <span id="xAttrs" class="row">
-        <label><span data-i18n="lemmaAttr">Atribut lemma</span> <input id="xLemma" type="text" value="lemma"></label>
-        <label><span data-i18n="tagAttr">Atribut značky</span> <input id="xTag" type="text" value="tag"></label>
+        <label><span data-i18n="lemmaAttr">Atribut lemmatu</span> <input id="xLemma" type="text" value="lemma"></label>
+        <label><span data-i18n="tagAttr">Atribut tagu</span> <input id="xTag" type="text" value="tag"></label>
+      </span>
+      <span id="xElems" class="row">
+        <label><span data-i18n="formElem">Element tvaru</span> <input id="xFormEl" type="text" value="form"></label>
+        <label><span data-i18n="lemmaElem">Element lemmatu</span> <input id="xLemmaEl" type="text" value="lemma"></label>
+        <label><span data-i18n="tagElem">Element tagu</span> <input id="xTagEl" type="text" value="tag"></label>
       </span>
     </div>
   </fieldset>
@@ -231,8 +238,8 @@ footer a{color:#075985}
 </section>
 
 <footer>
-  <span data-lang="cs">CLAT v<span class="ver">2.0.0-beta.1</span> © 2026 Petr Pořízka (Univerzita Palackého v Olomouci) • Licence <a href="https://opensource.org/licenses/MIT" target="_blank" rel="noopener">MIT</a> • Morfologická a syntaktická analýza: ÚFAL MFF UK (LINDAT/CLARIAH-CZ)</span>
-  <span data-lang="en" hidden>CLAT v<span class="ver">2.0.0-beta.1</span> © 2026 Petr Pořízka (Palacký University Olomouc) • License <a href="https://opensource.org/licenses/MIT" target="_blank" rel="noopener">MIT</a> • Morphological and syntactic analysis: ÚFAL, Faculty of Mathematics and Physics, Charles University (LINDAT/CLARIAH-CZ)</span>
+  <span data-lang="cs">CLAT v<span class="ver">2.0.0-beta.2</span> © 2026 Petr Pořízka (Univerzita Palackého v Olomouci) • Licence <a href="https://opensource.org/licenses/MIT" target="_blank" rel="noopener">MIT</a> • Morfologická a syntaktická analýza: ÚFAL MFF UK (LINDAT/CLARIAH-CZ)</span>
+  <span data-lang="en" hidden>CLAT v<span class="ver">2.0.0-beta.2</span> © 2026 Petr Pořízka (Palacký University Olomouc) • License <a href="https://opensource.org/licenses/MIT" target="_blank" rel="noopener">MIT</a> • Morphological and syntactic analysis: ÚFAL, Faculty of Mathematics and Physics, Charles University (LINDAT/CLARIAH-CZ)</span>
   <div class="muted small" id="usedModel"></div>
 </footer>
 </main>
@@ -254,7 +261,7 @@ footer a{color:#075985}
   </ol>
 
   <h3>Nástroje</h3>
-  <p><strong>UDPipe 2</strong> provádí tokenizaci, lemmatizaci, morfologické značkování podle Universal Dependencies (UPOS, FEATS) i poziční značkou PDT (XPOS) a závislostní syntaktickou analýzu (HEAD, DEPREL). <strong>MorphoDiTa</strong> provádí tokenizaci, lemmatizaci a morfologické značkování poziční značkou PDT a umí vypsat všechny možné analýzy tvaru ze slovníku MorfFlex.</p>
+  <p><strong>UDPipe 2</strong> provádí tokenizaci, lemmatizaci, morfologické značkování podle Universal Dependencies (UPOS, FEATS) i pozičním tagem PDT (XPOS) a závislostní syntaktickou analýzu (HEAD, DEPREL). <strong>MorphoDiTa</strong> provádí tokenizaci, lemmatizaci a morfologické značkování pozičním tagem PDT a umí vypsat všechny možné analýzy tvaru ze slovníku MorfFlex.</p>
 
   <h3>Volby UDPipe</h3>
   <ul class="manual-list">
@@ -267,11 +274,11 @@ footer a{color:#075985}
   <h3>Volby MorphoDiTa</h3>
   <ul class="manual-list">
     <li><em>vertical</em>: tokeny pod sebou, věty oddělené prázdným řádkem; <em>horizontal</em>: pro každou větu řádek forem, lemmat a značek; <em>tabular</em>: tabulka se zvolenými sloupci a volitelným záhlavím.</li>
-    <li><em>xml / xml-vertical</em>: lze nastavit názvy elementů a atributů, kořenový element a ID vět a tokenů. Speciální znaky se escapují vždy, aby výsledek bylo platné XML.</li>
-    <li><em>Holé lemma</em> odstraní z lemmatu číslo významu a technické komentáře (např. <em>být-1_^…</em> → <em>být</em>).</li>
-    <li><em>Pouze slovní druh</em> zkrátí poziční značku na její první pozici (N, A, V…).</li>
-    <li><em>Guesser</em> odhaduje lemma a značku slov, která nejsou ve slovníku.</li>
-    <li><em>Zobrazit všechny možné analýzy</em> vypíše ke každému tvaru všechny kombinace lemma|značka, které slovník připouští. Pořadí nevyjadřuje pravděpodobnost; vybranou analýzu určuje tagger v hlavních sloupcích.</li>
+    <li><em>xml / xml-vertical</em>: lze nastavit kořenový element, názvy elementů věty a tokenu a ID vět a tokenů. Ve formátu xml se lemma a tag zapisují do atributů, ve formátu xml-vertical do vlastních elementů (tvar, lemma, tag), jejichž názvy lze také změnit. <em>Escapovat XML</em> (zapnuto) převádí znaky &amp;, &lt;, &gt; a uvozovky na entity; bez escapování nemusí být výsledek platné XML.</li>
+    <li><em>Základní lemma</em> odstraní z lemmatu číslo významu a technické komentáře (např. <em>být-1_^…</em> → <em>být</em>).</li>
+    <li><em>Pouze slovní druh</em> zkrátí poziční tag na jeho první pozici (N, A, V…).</li>
+    <li><em>Guesser</em> odhaduje lemma a tag slov, která nejsou ve slovníku.</li>
+    <li><em>Zobrazit všechny možné analýzy</em> vypíše ke každému tvaru všechny kombinace lemma|tag, které slovník připouští. Pořadí nevyjadřuje pravděpodobnost; vybranou analýzu určuje tagger v hlavních sloupcích.</li>
   </ul>
 
   <h3>Import a export</h3>
@@ -281,13 +288,13 @@ footer a{color:#075985}
   <p>Text se odesílá ke zpracování na server LINDAT/CLARIAH-CZ. Nevkládejte důvěrné ani osobní údaje. Modely jsou licencovány pro nekomerční užití (CC BY-NC-SA).</p>
 
   <h3>Citace (ISO 690)</h3>
-  <p class="citation"><strong>Aplikace:</strong> POŘÍZKA, Petr. <em>Czech Language Annotation Tool (CLAT): webový nástroj pro morfologickou a syntaktickou anotaci českých textů</em> [software]. Verze <span class="ver">2.0.0-beta.1</span>. Olomouc: Univerzita Palackého v Olomouci, 2026.</p>
+  <p class="citation"><strong>Aplikace:</strong> POŘÍZKA, Petr. <em>Czech Language Annotation Tool (CLAT): webový nástroj pro morfologickou a syntaktickou anotaci českých textů</em> [software]. Verze <span class="ver">2.0.0-beta.2</span>. Olomouc: Univerzita Palackého v Olomouci, 2026.</p>
   <p class="citation"><strong>UDPipe:</strong> STRAKA, Milan. UDPipe 2.0 Prototype at CoNLL 2018 UD Shared Task. In: <em>Proceedings of the CoNLL 2018 Shared Task: Multilingual Parsing from Raw Text to Universal Dependencies</em>. Brussels: Association for Computational Linguistics, 2018, s. 197–207.</p>
   <p class="citation"><strong>MorphoDiTa:</strong> STRAKOVÁ, Jana, Milan STRAKA a Jan HAJIČ. Open-Source Tools for Morphology, Lemmatization, POS Tagging and Named Entity Recognition. In: <em>Proceedings of 52nd Annual Meeting of the Association for Computational Linguistics: System Demonstrations</em>. Baltimore: Association for Computational Linguistics, 2014, s. 13–18.</p>
   <p class="muted small">Uveďte také skutečně použitý model; jeho název se po zpracování zobrazí v zápatí aplikace (např. czech-pdt-ud-2.15-241121 nebo czech-morfflex2.0-pdtc1.0-220710).</p>
 
   <h3>Licence</h3>
-  <p>CLAT v<span class="ver">2.0.0-beta.1</span> © 2026 Petr Pořízka (Univerzita Palackého v Olomouci). Licence MIT dovoluje volné užívání, kopírování, úpravy a šíření při zachování upozornění o autorských právech a licenční doložky. Software se poskytuje „tak, jak je“, bez záruk. <a href="https://opensource.org/licenses/MIT" target="_blank" rel="noopener">Plné znění licence MIT</a>.</p>
+  <p>CLAT v<span class="ver">2.0.0-beta.2</span> © 2026 Petr Pořízka (Univerzita Palackého v Olomouci). Licence MIT dovoluje volné užívání, kopírování, úpravy a šíření při zachování upozornění o autorských právech a licenční doložky. Software se poskytuje „tak, jak je“, bez záruk. <a href="https://opensource.org/licenses/MIT" target="_blank" rel="noopener">Plné znění licence MIT</a>.</p>
 </div>
 
 <div data-lang="en" hidden>
@@ -316,7 +323,7 @@ footer a{color:#075985}
   <h3>MorphoDiTa options</h3>
   <ul class="manual-list">
     <li><em>vertical</em>: one token per line, sentences separated by a blank line; <em>horizontal</em>: lines of forms, lemmas and tags for each sentence; <em>tabular</em>: a table with selected columns and an optional header.</li>
-    <li><em>xml / xml-vertical</em>: configurable element and attribute names, root element and sentence/token IDs. Special characters are always escaped so the output is valid XML.</li>
+    <li><em>xml / xml-vertical</em>: configurable root element, sentence and token element names and sentence/token IDs. In xml, lemma and tag are written as attributes; in xml-vertical as separate elements (form, lemma, tag) whose names can also be changed. <em>Escape XML</em> (on by default) converts &amp;, &lt;, &gt; and quotes to entities; without escaping the output may not be valid XML.</li>
     <li><em>Raw lemma</em> removes sense numbers and technical comments from lemmas (e.g. <em>být-1_^…</em> → <em>být</em>).</li>
     <li><em>POS only</em> shortens the positional tag to its first position (N, A, V…).</li>
     <li><em>Guesser</em> guesses lemmas and tags of words missing from the dictionary.</li>
@@ -330,13 +337,13 @@ footer a{color:#075985}
   <p>Text is sent for processing to the LINDAT/CLARIAH-CZ server. Do not submit confidential or personal data. The models are licensed for non-commercial use (CC BY-NC-SA).</p>
 
   <h3>Citation (ISO 690)</h3>
-  <p class="citation"><strong>Application:</strong> POŘÍZKA, Petr. <em>Czech Language Annotation Tool (CLAT): a web tool for morphological and syntactic annotation of Czech texts</em> [software]. Version <span class="ver">2.0.0-beta.1</span>. Olomouc: Palacký University Olomouc, 2026.</p>
+  <p class="citation"><strong>Application:</strong> POŘÍZKA, Petr. <em>Czech Language Annotation Tool (CLAT): a web tool for morphological and syntactic annotation of Czech texts</em> [software]. Version <span class="ver">2.0.0-beta.2</span>. Olomouc: Palacký University Olomouc, 2026.</p>
   <p class="citation"><strong>UDPipe:</strong> STRAKA, Milan. UDPipe 2.0 Prototype at CoNLL 2018 UD Shared Task. In: <em>Proceedings of the CoNLL 2018 Shared Task: Multilingual Parsing from Raw Text to Universal Dependencies</em>. Brussels: Association for Computational Linguistics, 2018, pp. 197–207.</p>
   <p class="citation"><strong>MorphoDiTa:</strong> STRAKOVÁ, Jana, Milan STRAKA and Jan HAJIČ. Open-Source Tools for Morphology, Lemmatization, POS Tagging and Named Entity Recognition. In: <em>Proceedings of 52nd Annual Meeting of the Association for Computational Linguistics: System Demonstrations</em>. Baltimore: Association for Computational Linguistics, 2014, pp. 13–18.</p>
   <p class="muted small">Also cite the model actually used; its name is shown in the application footer after processing (e.g. czech-pdt-ud-2.15-241121 or czech-morfflex2.0-pdtc1.0-220710).</p>
 
   <h3>License</h3>
-  <p>CLAT v<span class="ver">2.0.0-beta.1</span> © 2026 Petr Pořízka (Palacký University Olomouc). The MIT License permits free use, copying, modification and distribution provided the copyright notice and license notice are retained. The software is provided “as is”, without warranty. <a href="https://opensource.org/licenses/MIT" target="_blank" rel="noopener">Full MIT license</a>.</p>
+  <p>CLAT v<span class="ver">2.0.0-beta.2</span> © 2026 Petr Pořízka (Palacký University Olomouc). The MIT License permits free use, copying, modification and distribution provided the copyright notice and license notice are retained. The software is provided “as is”, without warranty. <a href="https://opensource.org/licenses/MIT" target="_blank" rel="noopener">Full MIT license</a>.</p>
 </div>
 
 </section>
@@ -346,7 +353,7 @@ footer a{color:#075985}
 "use strict";
 
 /* ===== configuration ===== */
-const VERSION = "2.0.0-beta.1";   // single source of the version number (see the versioning rules)
+const VERSION = "2.0.0-beta.2";   // single source of the version number (see the versioning rules)
 const API = {
   udpipe: "https://lindat.mff.cuni.cz/services/udpipe/api/",
   morphodita: "https://lindat.mff.cuni.cz/services/morphodita/api/"
@@ -372,12 +379,13 @@ const T = {
     udSettings: "Nastavení UDPipe", mdSettings: "Nastavení MorphoDiTa", format: "Formát",
     conlluSettings: "Nastavení CoNLL-U", verticalSettings: "Nastavení vertikálního formátu", plainSettings: "Nastavení prostého textu",
     comments: "Komentáře", numbering: "Číslování", lemmasInstead: "Zobrazit lemmata místo slovních forem",
-    general: "Společná nastavení", rawLemma: "Holé lemma (bez technických přípon)", singlePos: "Pouze slovní druh (1. pozice značky)",
+    general: "Společná nastavení", rawLemma: "Základní lemma (bez technických přípon)", singlePos: "Pouze slovní druh (1. pozice tagu)",
     guesser: "Guesser pro neznámá slova", analyses: "Zobrazit všechny možné analýzy",
     verticalFmt: "Vertikální formát", horizontalFmt: "Horizontální formát", tabularFmt: "Tabulkový formát",
-    form: "Forma", tag: "Značka", showHeader: "Zobrazit záhlaví",
-    xmlSettings: "Nastavení XML", rootElem: "Kořenový element", useRoot: "Použít kořenový element", addIds: "Přidat ID",
-    sentElem: "Element věty", tokElem: "Element tokenu", lemmaAttr: "Atribut lemma", tagAttr: "Atribut značky",
+    form: "Tvar", tag: "Tag", showHeader: "Zobrazit záhlaví",
+    xmlSettings: "Nastavení XML", rootElem: "Kořenový element", useRoot: "Použít kořenový element", addIds: "Přidat ID (k větám a tokenům)", escape: "Escapovat XML",
+    sentElem: "Element věty", tokElem: "Element tokenu", lemmaAttr: "Atribut lemmatu", tagAttr: "Atribut tagu",
+    formElem: "Element tvaru", lemmaElem: "Element lemmatu", tagElem: "Element tagu",
     toolbarHint: "Analýza může chvíli trvat podle délky textu a dostupnosti služby. Zkratka: Ctrl+Enter.",
     process: "Zpracovat text",
     inputPh: "Vložte text k analýze…", outputPh: "Zde se zobrazí výsledek…",
@@ -394,7 +402,7 @@ const T = {
     errXlsx: "Knihovnu pro export XLSX se nepodařilo načíst. Zkontrolujte připojení.",
     errBadXml: n => `Neplatný název XML elementu nebo atributu: ${n}`,
     errNoResult: "Služba nevrátila výsledek.",
-    hdr: ["Forma", "Lemma", "Značka"], hLabels: ["Formy", "Lemmata", "Značky"],
+    hdr: ["Tvar", "Lemma", "Tag"], hLabels: ["Tvary", "Lemmata", "Tagy"],
     switchTo: "English", switchLabel: "Switch language to English", sheet: "Analýza", filePrefix: "analyza"
   },
   en: {
@@ -411,8 +419,9 @@ const T = {
     guesser: "Guesser for unknown words", analyses: "Show all possible analyses",
     verticalFmt: "Vertical format", horizontalFmt: "Horizontal format", tabularFmt: "Tabular format",
     form: "Form", tag: "Tag", showHeader: "Show header",
-    xmlSettings: "XML settings", rootElem: "Root element", useRoot: "Use root element", addIds: "Add IDs",
+    xmlSettings: "XML settings", rootElem: "Root element", useRoot: "Use root element", addIds: "Add IDs (to sentence and token elements)", escape: "Escape XML",
     sentElem: "Sentence element", tokElem: "Token element", lemmaAttr: "Lemma attribute", tagAttr: "Tag attribute",
+    formElem: "Form element", lemmaElem: "Lemma element", tagElem: "Tag element",
     toolbarHint: "Processing time depends on text length and service availability. Shortcut: Ctrl+Enter.",
     process: "Process text",
     inputPh: "Enter text to annotate…", outputPh: "The result will appear here…",
@@ -656,9 +665,11 @@ function formatMorpho(sentences) {
     return out.join("\n");
   }
 
-  /* xml, xml-vertical: always escaped, single root element */
+  /* xml, xml-vertical: single root element; escaping on by default */
   const root = xmlName("xRoot", "document"), sEl = xmlName("xSent", "sentence"), tEl = xmlName("xTok", "token");
   const lAt = xmlName("xLemma", "lemma"), tAt = xmlName("xTag", "tag");
+  const fEl = xmlName("xFormEl", "form"), lEl = xmlName("xLemmaEl", "lemma"), gEl = xmlName("xTagEl", "tag");
+  const esc = on("xEscape") ? escXml : (v => String(v ?? ""));
   const ids = on("xIds"), useRoot = on("xUseRoot"), i0 = useRoot ? "  " : "";
   out.push('<?xml version="1.0" encoding="UTF-8"?>');
   if (useRoot) out.push(`<${root}>`);
@@ -667,22 +678,22 @@ function formatMorpho(sentences) {
     for (const a of sent) {
       const tid = ids ? ` id="t${a.id}"` : "";
       if (fmt === "xml") {
-        const open = `${i0}  <${tEl}${tid} ${lAt}="${escXml(a.lemma)}" ${tAt}="${escXml(a.tag)}">`;
+        const open = `${i0}  <${tEl}${tid} ${lAt}="${esc(a.lemma)}" ${tAt}="${esc(a.tag)}">`;
         if (a.analyses) {
-          out.push(open + escXml(a.form));
-          for (const x of a.analyses) out.push(`${i0}    <analysis>${escXml(x)}</analysis>`);
+          out.push(open + esc(a.form));
+          for (const x of a.analyses) out.push(`${i0}    <analysis>${esc(x)}</analysis>`);
           out.push(`${i0}  </${tEl}>`);
         } else {
-          out.push(`${open}${escXml(a.form)}</${tEl}>`);
+          out.push(`${open}${esc(a.form)}</${tEl}>`);
         }
       } else {
         out.push(`${i0}  <${tEl}${tid}>`,
-                 `${i0}    <form>${escXml(a.form)}</form>`,
-                 `${i0}    <lemma>${escXml(a.lemma)}</lemma>`,
-                 `${i0}    <tag>${escXml(a.tag)}</tag>`);
+                 `${i0}    <${fEl}>${esc(a.form)}</${fEl}>`,
+                 `${i0}    <${lEl}>${esc(a.lemma)}</${lEl}>`,
+                 `${i0}    <${gEl}>${esc(a.tag)}</${gEl}>`);
         if (a.analyses) {
           out.push(`${i0}    <analyses>`);
-          for (const x of a.analyses) out.push(`${i0}      <analysis>${escXml(x)}</analysis>`);
+          for (const x of a.analyses) out.push(`${i0}      <analysis>${esc(x)}</analysis>`);
           out.push(`${i0}    </analyses>`);
         }
         out.push(`${i0}  </${tEl}>`);
@@ -796,6 +807,7 @@ function toggleFormats() {
   $("mdTabular").hidden = m !== "tabular";
   $("mdXml").hidden = !m.startsWith("xml");
   $("xAttrs").hidden = m !== "xml";
+  $("xElems").hidden = m !== "xml-vertical";
 }
 
 /* ===== About dialog ===== */

@@ -2,6 +2,19 @@
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project follows [Semantic Versioning](https://semver.org/) (see [docs/versioning.md](docs/versioning.md)).
 
+## [2.0.0-beta.2] – 2026-12-06
+
+Changes after testing beta.1.
+
+### Added
+- The Escape XML option is back (on by default); without escaping the output may not be valid XML.
+- XML-vertical: configurable names of the form, lemma and tag elements.
+- Horizontal scrolling in the Result field; long lines are no longer wrapped.
+
+### Changed
+- “Add IDs” now says where IDs are added: “Add IDs (to sentence and token elements)”.
+- Czech interface terminology: Tvar (form), Tag, Základní lemma (raw lemma), Atribut lemmatu / tagu.
+
 ## [2.0.0-beta.1] – 2026-12-05
 
 First web version. Pre-release: before 2.0.0 it must be verified that the LINDAT service accepts requests from Moodle (CORS).
