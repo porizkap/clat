@@ -1,0 +1,5 @@
+# GitHub language statistics (Linguist)
+# HTML is a markup language and is not counted by default; the app is a single HTML file.
+*.html linguist-detectable
+# Archived Python 1.0 is excluded from the statistics.
+legacy/** linguist-vendored
