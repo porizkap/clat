@@ -16,7 +16,7 @@ Students can simply get the link above. If a copy inside a course is needed:
 
 ## Known limitations
 
-- **CORS:** tested locally and in Moodle, where the LINDAT services accepted cross-origin requests without a proxy. GitHub Pages has not been tested yet.
+- **CORS verified:** the LINDAT services accept cross-origin requests; tested locally, in Moodle and on GitHub Pages without a proxy.
 - **Service dependency:** without internet access or during a LINDAT outage nothing can be processed. A request is aborted after 3 minutes.
 - **Privacy:** text is sent to the ÚFAL server at Charles University.
 - **Model licence:** CC BY-NC-SA, non-commercial use only.
