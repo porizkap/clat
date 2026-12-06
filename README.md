@@ -1,6 +1,6 @@
 # CLAT – Czech Language Annotation Tool
 
-**Version 2.0.0-beta.2** · Online: https://porizkap.github.io/clat/
+**Version 2.0.0** · Online: https://porizkap.github.io/clat/
 
 CLAT is a single-file web application for lemmatization, morphological tagging and dependency parsing of Czech texts. The analysis is done by [UDPipe 2](https://lindat.mff.cuni.cz/services/udpipe/) and [MorphoDiTa](https://lindat.mff.cuni.cz/services/morphodita/) through the REST APIs of the LINDAT/CLARIAH-CZ infrastructure (ÚFAL, Faculty of Mathematics and Physics, Charles University). The tool is developed for teaching at Palacký University Olomouc. The user interface is available in Czech and English.
 
@@ -35,7 +35,7 @@ Text is sent for processing to the LINDAT/CLARIAH-CZ server. Do not submit confi
 
 ## Citation
 
-POŘÍZKA, Petr. *Czech Language Annotation Tool (CLAT): a web tool for morphological and syntactic annotation of Czech texts* [software]. Version 2.0.0-beta.2. Olomouc: Palacký University Olomouc, 2026.
+POŘÍZKA, Petr. *Czech Language Annotation Tool (CLAT): a web tool for morphological and syntactic annotation of Czech texts* [software]. Version 2.0.0. Olomouc: Palacký University Olomouc, 2026.
 
 Please also cite the tool and model you used:
 

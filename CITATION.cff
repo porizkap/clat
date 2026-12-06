@@ -3,7 +3,7 @@ message: "If you use CLAT, please cite it as below."
 type: software
 title: "Czech Language Annotation Tool (CLAT)"
 abstract: "A web tool for morphological and syntactic annotation of Czech texts using UDPipe 2 and MorphoDiTa (LINDAT/CLARIAH-CZ)."
-version: 2.0.0-beta.2
+version: 2.0.0
 date-released: 2026-12-06
 license: MIT
 authors:

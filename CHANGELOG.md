@@ -2,9 +2,9 @@
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project follows [Semantic Versioning](https://semver.org/) (see [docs/versioning.md](docs/versioning.md)).
 
-## [2.0.0-beta.2] – 2026-12-06
+## [2.0.0] – 2026-12-06
 
-Changes after testing beta.1.
+First stable web version. Changes since 2.0.0-beta.1, based on testing in Moodle (the LINDAT services accept cross-origin requests, so no proxy is needed).
 
 ### Added
 - The Escape XML option is back (on by default); without escaping the output may not be valid XML.
@@ -14,7 +14,9 @@ Changes after testing beta.1.
 
 ### Changed
 - “Add IDs” now says where IDs are added: “Add IDs (to sentence and token elements)”.
+- UDPipe: the FORM column checkbox is labelled TVAR in the Czech interface.
 - Czech interface terminology: Tvar (form), Tag, Základní lemma (raw lemma), Atribut lemmatu / tagu.
+- GitHub Pages is the main deployment; development happens in the `dev` branch.
 
 ## [2.0.0-beta.1] – 2026-12-05
 
