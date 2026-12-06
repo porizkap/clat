@@ -1,15 +1,18 @@
 # Deployment
 
-## Moodle
+## GitHub Pages (main deployment)
 
-1. In the course, add a **File** resource and upload `CLAT_v<version>.html` (a copy of `index.html`).
+CLAT is published at **https://porizkap.github.io/clat/** from the `main` branch, folder `/ (root)` (Settings → Pages). On a free GitHub plan, Pages requires a public repository.
+
+Every push to `main` goes live within about a minute. Unfinished work therefore belongs in a separate branch (e.g. `dev`) and is merged into `main` only when a version is released (see [versioning.md](versioning.md)).
+
+## Moodle or another LMS (optional)
+
+Students can simply get the link above. If a copy inside a course is needed:
+
+1. Add a **File** resource and upload `CLAT_v<version>.html` from the GitHub release.
 2. Under Appearance, set the display to **Open** or **In pop-up**. When embedded (iframe), the browser may block export downloads.
-3. For a new version, replace the file in the **existing** resource so the students' link stays the same.
-4. For a MAJOR version, inform students and check assignments and instructions that refer to the old output.
-
-## GitHub Pages
-
-In the repository, open Settings → Pages and select the `main` branch and the `/ (root)` folder. The app then runs at `https://<user>.github.io/<repository>/`, which also works as a public link outside Moodle. On a free GitHub plan, Pages requires a public repository.
+3. For a new version, replace the file in the **existing** resource so the link stays the same.
 
 ## Known limitations
 

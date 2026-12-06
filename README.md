@@ -6,7 +6,7 @@ CLAT is a single-file web application for lemmatization, morphological tagging a
 
 ## Features
 
-- UDPipe 2: CoNLL-U output (selectable columns including HEAD and DEPREL), plain text, vertical
+- UDPipe 2: CoNLL-U output (selectable columns including HEAD and DEPREL), plain text, vertical; raw lemma for models that return PDT-style lemmas
 - MorphoDiTa: vertical, horizontal, tabular, XML, XML-vertical (configurable element and attribute names, optional escaping); raw lemmas, POS only, guesser, all possible analyses
 - Czech models only, loaded from the service
 - import of .txt files or a whole folder (UTF-8, Windows-1250 as fallback)
@@ -15,10 +15,7 @@ CLAT is a single-file web application for lemmatization, morphological tagging a
 
 ## Usage
 
-Open `index.html` in a web browser. Nothing needs to be installed; an internet connection is required.
-
-- **Moodle:** see [docs/deployment.md](docs/deployment.md).
-- **GitHub Pages:** enable Pages for the `main` branch; the app then runs at `https://<user>.github.io/<repository>/`.
+Use the online version at **https://porizkap.github.io/clat/**, or download `index.html` (or `CLAT_v<version>.html` from [Releases](https://github.com/porizkap/clat/releases)) and open it in a web browser. Nothing needs to be installed; an internet connection is required. Deployment details are in [docs/deployment.md](docs/deployment.md).
 
 ## Repository structure
 
@@ -29,7 +26,7 @@ Open `index.html` in a web browser. Nothing needs to be installed; an internet c
 | `CITATION.cff` | citation metadata (GitHub shows a “Cite this repository” button) |
 | `LICENSE` | MIT License |
 | `docs/versioning.md` | versioning rules and release procedure |
-| `docs/deployment.md` | deployment in Moodle and on GitHub Pages, known limitations |
+| `docs/deployment.md` | deployment on GitHub Pages (and optionally in an LMS such as Moodle), known limitations |
 | `legacy/python-1.0/` | archived desktop version 1.0 (Python, PyQt5) |
 
 ## Privacy and limitations
