@@ -140,7 +140,7 @@ footer a{color:#075985}
     <div class="checkrow">
       <label><input id="cuComments" type="checkbox" checked> <span data-i18n="comments">Komentáře</span></label>
       <label><input id="cuNum" type="checkbox" checked> <span data-i18n="numbering">Číslování</span></label>
-      <label><input id="cuForm" type="checkbox" checked> FORM</label>
+      <label><input id="cuForm" type="checkbox" checked> <span data-i18n="formCol">TVAR</span></label>
       <label><input id="cuLemma" type="checkbox" checked> LEMMA</label>
       <label><input id="cuUpos" type="checkbox" checked> UPOS</label>
       <label><input id="cuXpos" type="checkbox" checked> XPOS</label>
@@ -152,7 +152,7 @@ footer a{color:#075985}
   <fieldset id="udVertical" hidden>
     <legend data-i18n="verticalSettings">Nastavení vertikálního formátu</legend>
     <div class="checkrow">
-      <label><input id="uvForm" type="checkbox" checked> FORM</label>
+      <label><input id="uvForm" type="checkbox" checked> <span data-i18n="formCol">TVAR</span></label>
       <label><input id="uvLemma" type="checkbox" checked> LEMMA</label>
       <label><input id="uvUpos" type="checkbox" checked> UPOS</label>
       <label><input id="uvXpos" type="checkbox" checked> XPOS</label>
@@ -385,7 +385,7 @@ const T = {
     general: "Společná nastavení", rawLemma: "Základní lemma (bez technických přípon)", singlePos: "Pouze slovní druh (1. pozice tagu)",
     guesser: "Guesser pro neznámá slova", analyses: "Zobrazit všechny možné analýzy",
     verticalFmt: "Vertikální formát", horizontalFmt: "Horizontální formát", tabularFmt: "Tabulkový formát",
-    form: "Tvar", tag: "Tag", showHeader: "Zobrazit záhlaví",
+    form: "Tvar", formCol: "TVAR", tag: "Tag", showHeader: "Zobrazit záhlaví",
     xmlSettings: "Nastavení XML", rootElem: "Kořenový element", useRoot: "Použít kořenový element", addIds: "Přidat ID (k větám a tokenům)", escape: "Escapovat XML",
     sentElem: "Element věty", tokElem: "Element tokenu", lemmaAttr: "Atribut lemmatu", tagAttr: "Atribut tagu",
     formElem: "Element tvaru", lemmaElem: "Element lemmatu", tagElem: "Element tagu",
@@ -421,7 +421,7 @@ const T = {
     general: "General settings", rawLemma: "Raw lemma (no technical suffixes)", singlePos: "POS only (1st tag position)",
     guesser: "Guesser for unknown words", analyses: "Show all possible analyses",
     verticalFmt: "Vertical format", horizontalFmt: "Horizontal format", tabularFmt: "Tabular format",
-    form: "Form", tag: "Tag", showHeader: "Show header",
+    form: "Form", formCol: "FORM", tag: "Tag", showHeader: "Show header",
     xmlSettings: "XML settings", rootElem: "Root element", useRoot: "Use root element", addIds: "Add IDs (to sentence and token elements)", escape: "Escape XML",
     sentElem: "Sentence element", tokElem: "Token element", lemmaAttr: "Lemma attribute", tagAttr: "Tag attribute",
     formElem: "Form element", lemmaElem: "Lemma element", tagElem: "Tag element",
