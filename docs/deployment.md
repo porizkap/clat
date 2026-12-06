@@ -16,7 +16,7 @@ Students can simply get the link above. If a copy inside a course is needed:
 
 ## Known limitations
 
-- **CORS not yet verified:** it is not confirmed that the LINDAT service accepts requests from other domains. If it does not, the app reports a “network / CORS” error on start and a small proxy on a university server will be needed.
+- **CORS verified:** the LINDAT services accept requests from other domains; the app works on GitHub Pages and in Moodle without a proxy.
 - **Service dependency:** without internet access or during a LINDAT outage nothing can be processed. A request is aborted after 3 minutes.
 - **Privacy:** text is sent to the ÚFAL server at Charles University.
 - **Model licence:** CC BY-NC-SA, non-commercial use only.
